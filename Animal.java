@@ -22,5 +22,10 @@ public class Animal{
           this.tutor = tutor;
      }
 
+     public String getEspecie() {
+          // TODO Auto-generated method stub
+          throw new UnsupportedOperationException("Unimplemented method 'getEspecie'");
+     }
+
 
 }

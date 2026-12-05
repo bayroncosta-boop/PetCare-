@@ -2,15 +2,11 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.time.LocalDate;
-
 public class Agenta {
     private List<Atendimentos> atendimento =  new ArrayList<>();
-    
-
     public void Agentar(Atendimentos atendimento){
         atendimento.add(atendimento);
     }
-    
     public void cancelar(int id){
         Iterator<Atendimentos> iterator = Atendimentos.iterador();
         while (iterator.hasNext()) { 
@@ -41,9 +37,5 @@ public class Agenta {
             }
         }
         return resultado;
-
     }   
-    
-
-    
 }
