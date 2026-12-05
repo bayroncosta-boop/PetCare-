@@ -1,0 +1,6 @@
+/**
+ * Atendimento
+ */
+public class Atendimento {
+
+}

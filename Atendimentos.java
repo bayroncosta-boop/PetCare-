@@ -22,4 +22,9 @@ public class Atendimentos {
         throw new UnsupportedOperationException("Unimplemented method 'iterador'");
     }
 
+    public Object getData() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getData'");
+    }
+
 }
