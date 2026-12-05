@@ -2,7 +2,7 @@
 Projeto em Java de uma clínica veterinária-POO
 
 # **O que deve permitir**
-- Cadastrar, consultar, editar e remover tutores e animais (`Clinica`).
+- [ ] Cadastrar, consultar, editar e remover tutores e animais (`Clinica`).
 - Cadastrar profissionais e suas habilitações (`Clinica`).
 - Cadastrar serviços e vacinas (`Clinica`).
 - Agendar e cancelar atendimentos (`Clinica`).

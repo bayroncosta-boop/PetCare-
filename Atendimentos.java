@@ -1,5 +1,4 @@
 import java.time.LocalDateTime;
-import java.util.Iterator;
 public class Atendimentos {
     private int id;
     private Animal animal;

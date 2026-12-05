@@ -22,10 +22,34 @@ public class Animal{
           this.tutor = tutor;
      }
 
-     public String getEspecie() {
-          // TODO Auto-generated method stub
-          throw new UnsupportedOperationException("Unimplemented method 'getEspecie'");
+     public int getId() {
+          return id;
      }
 
+     public String getNome() {
+          return nome;
+     }
+
+     public String getEspecie() {
+          return especie;
+     }
+
+     public int getIdade() {
+          return idade;
+     }
+
+     public String getPorte() {
+          return porte;
+     }
+
+     public double getPeso() {
+          return peso;
+     }
+
+     public Tutor getTutor() {
+          return tutor;
+     }
+
+     
 
 }

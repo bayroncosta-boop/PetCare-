@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 public class Tutor {
@@ -6,13 +7,16 @@ public class Tutor {
      private int id;
      private String nome;
      private String telefone;
-     private List<Animal> animais;
+     private List<Animal> animais=  new ArrayList<>();
 
-     public Tutor(String nome, String telefone, List<Animal> animais) {
+     public Tutor(String nome, String telefone) {
           this.id = proximoId++;
           this.nome = nome;
           this.telefone = telefone;
-          this.animais = animais;
+
+     }
+     public void adicionarAnimal(Animal animal) {
+          animais.add(animal);
      }
 
      public int getId() {
