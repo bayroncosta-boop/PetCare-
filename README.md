@@ -19,3 +19,6 @@ Projeto em Java de uma clínica veterinária-POO
 - Consultar débitos dos tutores (`Clinica`).
 - Emitir relatórios de faturamento por período e tipo de serviço (`Clinica`).
 - Salvar e recuperar os dados entre execuções do sistema (`Persistencia`).
+
+# diagrama UML
+https://excalidraw.com/#json=f4xDE6aZ2oB2oLBoAzTkb,V5R0f3zX_3bPMSjMK5agAw
