@@ -1,34 +1,32 @@
 import java.util.List;
 
 public abstract class Servico {
-    private  String nome; 
+
+    private String nome;
     private List<String> especiesPermitidas;
-    public Servico(String nome, List<String> especiesPermitidas) {
+
+    public Servico(String nome) {
         this.nome = nome;
-        this.especiesPermitidas = especiesPermitidas;
     }
-    public String getNome() {
+
+    public String getnome(){
         return nome;
     }
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-    public List<String> getEspeciesPermitidas() {
+    
+    public List<String> getEspeciesPermitidas(){
         return especiesPermitidas;
     }
-    public void setEspeciesPermitidas(List<String> especiesPermitidas) {
-        this.especiesPermitidas = especiesPermitidas;
-    } 
-
+     
+    public void setespeciesPermitidas(String especiesPermitidas){
+        this.especiesPermitidas.add(especiesPermitidas);
+    }
     public boolean verificarCompatibilidade(Animal animal){
         for(String especie : especiesPermitidas){
             if(especie.equalsIgnoreCase(animal.getEspecie())){
                 return  true; 
             }
         }
-        return false;
+        return  false;
     }
-    public boolean calcularValor(Atendimento atendimento){
-        return false;
-    }
+    public abstract double calcularValor(Atendimento atendimento);
 }
