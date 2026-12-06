@@ -34,7 +34,6 @@ public class Tutor {
      public List<Animal> getAnimais() {
           return animais;
      }
-
      
 
      
