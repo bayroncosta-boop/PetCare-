@@ -1,38 +1,34 @@
+import java.util.ArrayList;
 import java.util.List;
 
 public class Profissional {
+    private static int proximoId=1;
+
     private int id; 
     private  String nome; 
     private List<String> habilitacoes;
     
-    public Profissional(int id, String nome, List<String> habilitacoes) {
-        this.id = id;
+    public Profissional(String nome) {
+        this.id = proximoId++;
         this.nome = nome;
-        this.habilitacoes = habilitacoes;
+        this.habilitacoes = new ArrayList<>();
     }
 
     public int getId() {
         return id;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public String getNome() {
         return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
     }
 
     public List<String> getHabilitacoes() {
         return habilitacoes;
     }
 
-    public void setHabilitacoes(List<String> habilitacoes) {
-        this.habilitacoes = habilitacoes;
+    // CONSULTA, BANHO_E_TOSA, INTERNACAO, CIRURGIA, VACINACAO
+    public void setHabilitacoes(String habilitacao) {
+        this.habilitacoes.add(habilitacao);
     } 
 
     public boolean podeRealizar(Servico servico){

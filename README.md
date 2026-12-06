@@ -3,6 +3,7 @@ Projeto em Java de uma clínica veterinária-POO
 
 # **O que deve permitir**
 
+
 - Cadastrar, consultar e remover tutores (`Clinica`).
 - Cadastrar e consultar animais associados aos tutores (`Clinica`).
 - Cadastrar profissionais e suas habilitações (`Clinica`).
@@ -26,5 +27,6 @@ Projeto em Java de uma clínica veterinária-POO
 - Salvar e recuperar os dados entre execuções do sistema (`Persistencia`).
 - Tratar exceções com mensagens claras para o usuário.
 - Disponibilizar interface gráfica com telas de cadastro, agenda, atendimento, histórico e relatórios (`visao`).
+
 # diagrama UML
 https://excalidraw.com/#json=KD4qashl-k5TOW0ivh9S2,RAtJiE_PUyqjQZy1yHuJqg

@@ -9,6 +9,37 @@ public class Clinica {
      public void cadastrarTutor(String nome, String telefone){
           tutores.add(new Tutor(nome, telefone));
      }
+     public void cadastrarProfissional(String nome){
+          profissionals.add(new Profissional(nome));
+     }
+     public Tutor consultarTutor(int id) {
+          for (Tutor tutor : tutores) {
+               if (tutor.getId() == id) {
+                    return tutor;
+               }
+          }
+
+          return null;
+     }
+     public void removerTutor(int id){
+          // O tutor deve estar cadastrado na clínica.
+          // O tutor não pode possuir nenhum animal cadastrado.
+          // O tutor não pode possuir débitos pendentes.
+          Tutor tutor =  consultarTutor(id);
+          if (tutor == null){
+               throw new IllegalArgumentException("Tutor não encontrado.");
+          }
+          if (!tutor.getAnimais().isEmpty()) {
+              throw new IllegalStateException("Tutor possui animais cadastrados");
+          }
+
+          if (consultarDebitos(tutor) > 0) {
+               throw new IllegalStateException("Tutor possui débitos pendentes.");
+               
+          }
+
+          tutores.remove(tutor);
+     }
      public void cadastrarAnimal(String nome, String especie, String porte, int idTutor){
           for(Tutor tutor: tutores){
                if (tutor.getId()== idTutor){
@@ -21,4 +52,13 @@ public class Clinica {
           }
           System.out.println("Animal não encontrado");
      }
+     public Animal consultarAnimal(int id){
+          for (Animal animal: animais){
+               if (animal.getId()==id){
+                    return animal;
+               }
+          }
+          return null;
+     }
+     
 }

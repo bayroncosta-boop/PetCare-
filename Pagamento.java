@@ -1,6 +1,3 @@
-/**
- * Pagamento
- */
 public class Pagamento {
 
 }
