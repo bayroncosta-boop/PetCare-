@@ -28,7 +28,7 @@ public abstract class Servico {
         }
         return false;
     }
-    public boolean calcularValor(Atendimentos atendimento){
+    public boolean calcularValor(Atendimento atendimento){
         return false;
     }
 }

@@ -20,10 +20,5 @@ public class Clinica {
                }
           }
           System.out.println("Animal não encontrado");
-
      }
-
-     
-     
-     
 }

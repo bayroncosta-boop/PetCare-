@@ -1,0 +1,6 @@
+/**
+ * Pagamento
+ */
+public class Pagamento {
+
+}
