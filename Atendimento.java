@@ -118,7 +118,7 @@ public class Atendimento {
     public double getValorFinal() {
         return valorFinal;
     }
-    @Override
+    @Override //Resumo do atendimento
     public String toString() {
         return "Atendimento{id=" + id
                 + ", animal=" + animal.getId()
@@ -129,4 +129,37 @@ public class Atendimento {
                 + ", status=" + status
                 + ", valorFinal=" + valorFinal + "}";
     } 
+    public void setPeriodo(LocalDateTime inicio, LocalDateTime fim) {
+        validarPeriodo(id, inicio, fim);
+        this.inicio = inicio;
+        this.fim = fim;
+    }
+    public void setSala(String sala) {
+        if (sala == null || sala.isBlank()) {
+            throw new IllegalArgumentException("Atendimento " + id + ": informe a sala.");
+        }
+        this.sala = sala;
+    }
+    public void setObservacoes(String observacoes) {
+        this.observacoes = (observacoes == null) ? "" : observacoes;
+    }
+    public void setDiasInternacao(int diasInternacao) {
+        if (diasInternacao < 0) {
+            throw new IllegalArgumentException("Atendimento " + id + ": dias de internação negativos (" + diasInternacao + ").");
+        }
+        this.diasInternacao = diasInternacao;
+    }
+    public void setCustoMateriais(double custoMateriais) {
+        if (custoMateriais < 0) {
+            throw new IllegalArgumentException("Atendimento " + id + ": custo de materiais negativo (" + custoMateriais + ").");
+        }
+        this.custoMateriais = custoMateriais;
+    }
+    public void setHorasCirurgia(double horasCirurgia) {
+        if (horasCirurgia < 0) {
+            throw new IllegalArgumentException("Atendimento " + id + ": horas de cirurgia negativas (" + horasCirurgia + ").");
+        }
+        this.horasCirurgia = horasCirurgia;
+    }
+    
 }

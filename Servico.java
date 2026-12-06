@@ -6,6 +6,7 @@ public abstract class Servico {
     public Servico(String nome, List<String> especiesPermitidas) {
         this.nome = nome;
         this.especiesPermitidas = especiesPermitidas;
+        
     }
     public String getNome() {
         return nome;
