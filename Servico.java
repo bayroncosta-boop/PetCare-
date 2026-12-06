@@ -1,35 +1,34 @@
-import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Servico {
-    private String nome;
+    private  String nome; 
     private List<String> especiesPermitidas;
-
     public Servico(String nome, List<String> especiesPermitidas) {
-        if (nome == null || nome.isBlank()) {
-            throw new IllegalArgumentException("Serviço: informe o nome.");
-        }
-        if (especiesPermitidas == null || especiesPermitidas.isEmpty()) {
-            throw new IllegalArgumentException("Serviço " + nome + ": informe pelo menos uma espécie permitida.");
-        }
         this.nome = nome;
         this.especiesPermitidas = especiesPermitidas;
     }
-    public boolean verificarCompatibilidade(Animal animal) {
-        if (animal == null) {
-            throw new IllegalArgumentException("Serviço " + nome + ": animal nulo.");
-        }
-        for (String especie : especiesPermitidas) {
-            if (especie.equalsIgnoreCase(animal.getEspecie())) {
-                return true;
+    public String getNome() {
+        return nome;
+    }
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    public List<String> getEspeciesPermitidas() {
+        return especiesPermitidas;
+    }
+    public void setEspeciesPermitidas(List<String> especiesPermitidas) {
+        this.especiesPermitidas = especiesPermitidas;
+    } 
+
+    public boolean verificarCompatibilidade(Animal animal){
+        for(String especie : especiesPermitidas){
+            if(especie.equalsIgnoreCase(animal.getEspecie())){
+                return  true; 
             }
         }
         return false;
     }
-    public abstract double calcularValor(Atendimento atendimento);
-    public String getNome() { return nome; }
-
-    public List<String> getEspeciesPermitidas() {
-        return new ArrayList<>(especiesPermitidas); // devolve cópia
+    public boolean calcularValor(Atendimento atendimento){
+        return false;
     }
 }
