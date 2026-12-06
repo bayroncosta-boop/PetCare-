@@ -5,12 +5,20 @@ public class Clinica {
      private List<Tutor> tutores = new ArrayList<>();
      private List<Animal> animais = new ArrayList<>();
      private List<Profissional> profissionals = new ArrayList<>();
+     private List<Servico> servicos = new ArrayList<>();
+     private List<Vacina> vacinas = new ArrayList<>();
 
      public void cadastrarTutor(String nome, String telefone){
           tutores.add(new Tutor(nome, telefone));
      }
-     public void cadastrarProfissional(String nome){
-          profissionals.add(new Profissional(nome));
+     public void cadastrarProfissional(String nome, List<String> habilitacoes) {
+          Profissional profissional = new Profissional(nome);
+
+          for (String habilitacao : habilitacoes) {
+               profissional.setHabilitacoes(habilitacao);
+          }
+
+          profissionals.add(profissional);
      }
      public Tutor consultarTutor(int id) {
           for (Tutor tutor : tutores) {
@@ -59,6 +67,12 @@ public class Clinica {
                }
           }
           return null;
+     }
+     public void cadastrarServico(Servico servico) {
+          servicos.add(servico);
+     }
+     public void cadastrarVacina(Vacina vacina){
+          vacinas.add(vacina);
      }
      
 }

@@ -12,14 +12,16 @@ public abstract class Servico {
     public String getnome(){
         return nome;
     }
-    
-    public List<String> getEspeciesPermitidas(){
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    public List<String> getEspeciesPermitidas() {
         return especiesPermitidas;
     }
-     
-    public void setespeciesPermitidas(String especiesPermitidas){
-        this.especiesPermitidas.add(especiesPermitidas);
-    }
+    public void setEspeciesPermitidas(List<String> especiesPermitidas) {
+        this.especiesPermitidas = especiesPermitidas;
+    } 
+
     public boolean verificarCompatibilidade(Animal animal){
         for(String especie : especiesPermitidas){
             if(especie.equalsIgnoreCase(animal.getEspecie())){
