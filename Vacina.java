@@ -1,0 +1,6 @@
+/**
+ * Vacina
+ */
+public class Vacina {
+
+}

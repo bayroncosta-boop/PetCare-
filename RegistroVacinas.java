@@ -1,0 +1,6 @@
+/**
+ * RegistroVacinas
+ */
+public class RegistroVacinas {
+
+}

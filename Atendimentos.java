@@ -129,7 +129,5 @@ public class Atendimentos {
         this.valorFinal = valorFinal;
     }
 
-    public double calcularValor(){
-        
-    }    
+       
 }
