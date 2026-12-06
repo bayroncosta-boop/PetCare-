@@ -36,7 +36,7 @@ public class Profissional {
 
     public boolean podeRealizar(Servico servico){
         for(String h:habilitacoes){
-            if(h.equalsIgnoreCase(servico.getnome())){
+            if(h.equalsIgnoreCase(servico.getNome())){
                 return true;
             }
         }

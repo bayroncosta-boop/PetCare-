@@ -1,18 +1,15 @@
 public class Consulta extends Servico {
-    private double precoFixo;
+    private static final double precoFixo = 100.0;
 
-    public Consulta(String nome, double precoFixo) {
-        super(nome);
-        this.precoFixo = precoFixo;
+    public Consulta() {
+        super("CONSULTA");
     }
 
     public double getPrecoFixo() {
         return precoFixo;
     }
 
-    public void setPrecoFixo(double precoFixo) {
-        this.precoFixo = precoFixo;
-    }
+
 
     @Override
     public double calcularValor(Atendimento atendimento) {

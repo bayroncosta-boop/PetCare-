@@ -19,4 +19,10 @@ public class Vacina {
           }
           return false;
      }
+     public int getValidadeVacina(){
+          return validadeVacina;
+     }
+     public String getNome(){
+          return nome;
+     }
 }

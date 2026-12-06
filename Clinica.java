@@ -1,12 +1,16 @@
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Clinica {
      private List<Tutor> tutores = new ArrayList<>();
      private List<Animal> animais = new ArrayList<>();
-     private List<Profissional> profissionals = new ArrayList<>();
+     private List<Profissional> profissionais = new ArrayList<>();
      private List<Servico> servicos = new ArrayList<>();
      private List<Vacina> vacinas = new ArrayList<>();
+     private List<RegistroVacinal> registrosVacinais = new ArrayList<>();
+     private List<Atendimento> atendimentos = new ArrayList<>();
 
      public void cadastrarTutor(String nome, String telefone){
           tutores.add(new Tutor(nome, telefone));
@@ -18,7 +22,7 @@ public class Clinica {
                profissional.setHabilitacoes(habilitacao);
           }
 
-          profissionals.add(profissional);
+          profissionais.add(profissional);
      }
      public Tutor consultarTutor(int id) {
           for (Tutor tutor : tutores) {
@@ -48,17 +52,17 @@ public class Clinica {
 
           tutores.remove(tutor);
      }
-     public void cadastrarAnimal(String nome, String especie, String porte, int idTutor){
-          for(Tutor tutor: tutores){
-               if (tutor.getId()== idTutor){
-                    Animal animal =new Animal(nome, especie, porte, tutor);
-                    animais.add(animal);
-                    tutor.adicionarAnimal(animal);
-                    System.out.println("Animal Cadastrado com susseso!");
-                    return;
-               }
+     public void cadastrarAnimal(String nome, String especie, String porte, int idTutor) {
+          Tutor tutor = consultarTutor(idTutor);
+
+          if (tutor == null) {
+               throw new IllegalArgumentException("Tutor não encontrado.");
           }
-          System.out.println("Animal não encontrado");
+
+          Animal animal = new Animal(nome, especie, porte, tutor);
+
+          animais.add(animal);
+          tutor.adicionarAnimal(animal);
      }
      public Animal consultarAnimal(int id){
           for (Animal animal: animais){
@@ -74,5 +78,241 @@ public class Clinica {
      public void cadastrarVacina(Vacina vacina){
           vacinas.add(vacina);
      }
+     public double consultarDebitos(Tutor tutor) {
+          double total = 0;
+
+          for (Atendimento atendimento : atendimentos) {
+               if (atendimento.getAnimal().getTutor().equals(tutor)
+                         && atendimento.getStatus().equals(Atendimento.REALIZADO)) {
+
+                    if (atendimento.getPagamento() == null) {
+                         total += atendimento.getValorFinal();
+                    } else {
+                         total += atendimento.getPagamento().calcularSaldoDevedor();
+                    }
+               }
+          }
+
+          return total;
+     }
+
+     public void agendar(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim){
+          if (!animais.contains(animal)) {
+          throw new IllegalArgumentException("Animal não cadastrado.");
+          }
+
+          if (!profissionais.contains(profissional)) {
+          throw new IllegalArgumentException("Profissional não cadastrado.");
+          }
+
+          if (!servicos.contains(servico)) {
+          throw new IllegalArgumentException("Serviço não cadastrado.");
+          }
+          Atendimento  atendimento = new Atendimento(animal, profissional, servico, sala, inicio, fim);
      
+          if (!servico.verificarCompatibilidade(animal)) {
+               throw new IllegalArgumentException("Serviço incompatível com a espécie.");
+          }
+          if (!profissional.podeRealizar(servico)) {
+               throw new IllegalArgumentException("Profissional não habilitado.");
+          }
+          verificarDisponibilidade(atendimento);
+          atendimentos.add(atendimento);
+
+     }
+     private void verificarDisponibilidade(Atendimento novo) {
+          for (Atendimento atendimento : atendimentos) {
+
+               if (atendimento.getStatus().equals(Atendimento.CANCELADO)) {
+                    continue;
+               }
+
+               boolean conflitoHorario =
+                    novo.getInicio().isBefore(atendimento.getFim()) &&
+                    novo.getFim().isAfter(atendimento.getInicio());
+
+               if (conflitoHorario) {
+
+                    if (novo.getProfissional().getId() ==
+                         atendimento.getProfissional().getId()) {
+                         throw new IllegalStateException("Profissional ocupado nesse horário.");
+                    }
+
+                    if (novo.getSala().equals(atendimento.getSala())) {
+                         throw new IllegalStateException("Sala ocupada nesse horário.");
+                    }
+               }
+          }
+     }
+
+     public void cancelar(int id) {
+          Atendimento atendimento = getAtendimento(id);
+
+          if (atendimento == null) {
+               throw new IllegalArgumentException("Atendimento não encontrado.");
+          }
+
+          atendimento.cancelar();
+     }
+     public Atendimento getAtendimento(int id) {
+          for (Atendimento atendimento : atendimentos) {
+               if (atendimento.getId() == id) {
+                    return atendimento;
+               }
+          }
+
+          return null;
+     }
+     public List<Atendimento> listarAtendimentos() {
+      return new ArrayList<>(atendimentos);
+     }
+     public void registrarVacinacao(RegistroVacinal registro) {
+          registrosVacinais.add(registro);
+     }
+     // atendimentos de determinado animal
+     public List<Atendimento> consultarHistorico(Animal animal) {
+          List<Atendimento> historico = new ArrayList<>();
+
+          for (Atendimento atendimento : atendimentos) {
+               if (atendimento.getAnimal().getId() == animal.getId()
+                         && atendimento.getStatus().equals(Atendimento.REALIZADO)) {
+                    historico.add(atendimento);
+               }
+          }
+
+          return historico;
+     }
+     public List<RegistroVacinal> consultarHistoricoVacinal(Animal animal) {
+          List<RegistroVacinal> historico = new ArrayList<>();
+
+          for (RegistroVacinal registro : registrosVacinais) {
+               if (registro.getAnimal().getId() == animal.getId()) {
+                    historico.add(registro);
+               }
+          }
+
+          return historico;
+     }
+     public List<RegistroVacinal> listarVacinasVencidas() {
+          List<RegistroVacinal> vencidas = new ArrayList<>();
+
+          for (RegistroVacinal registro : registrosVacinais) {
+               if (registro.estaVencida() && !possuiRegistroMaisRecente(registro)) {
+                    vencidas.add(registro);
+               }
+          }
+
+          return vencidas;
+     }
+     public List<RegistroVacinal> listarVacinasAVencer(int dias) {
+          if (dias < 0) {
+           throw new IllegalArgumentException("Quantidade de dias inválida.");
+          }
+          List<RegistroVacinal> aVencer = new ArrayList<>();
+
+          for (RegistroVacinal registro : registrosVacinais) {
+               if (registro.estaAVencer(dias)  && !possuiRegistroMaisRecente(registro)) {
+                    aVencer.add(registro);
+               }
+          }
+
+          return aVencer;
+     }
+     public double calcularFaturamento(LocalDate inicio, LocalDate fim, Servico servico) {
+          if (inicio == null || fim == null || inicio.isAfter(fim)) {
+               throw new IllegalArgumentException("Período inválido.");
+          }
+          double total = 0;
+
+          for (Atendimento atendimento : atendimentos) {
+               LocalDate data = atendimento.getInicio().toLocalDate();
+
+               if (atendimento.getStatus().equals(Atendimento.REALIZADO)
+                         && !data.isBefore(inicio)
+                         && !data.isAfter(fim)
+                         && atendimento.getServico().getNome().equals(servico.getNome())) {
+
+                    total += atendimento.getValorFinal();
+               }
+          }
+
+          return total;
+     }
+
+     public List<Tutor> listarTutores() {
+          return new ArrayList<>(tutores);
+     }
+
+     public List<Animal> listarAnimais() {
+          return new ArrayList<>(animais);
+     }
+
+     public List<Profissional> listarProfissionais() {
+          return new ArrayList<>(profissionais);
+     }
+
+     public List<Servico> listarServicos() {
+          return new ArrayList<>(servicos);
+     }
+
+     public List<Vacina> listarVacinas() {
+          return new ArrayList<>(vacinas);
+     }
+
+     public void realizarAtendimento(int id) {
+          Atendimento atendimento = getAtendimento(id);
+
+          if (atendimento == null) {
+               throw new IllegalArgumentException("Atendimento não encontrado.");
+          }
+
+          atendimento.realizar();
+
+          if (atendimento.getServico() instanceof Vacinacao) {
+               Vacinacao vacinacao = (Vacinacao) atendimento.getServico();
+
+               RegistroVacinal registro = new RegistroVacinal(
+                         atendimento.getAnimal(),
+                         vacinacao.getVacina(),
+                         LocalDate.now()
+                    );
+
+                    registrarVacinacao(registro);
+          }
+     }
+     public void registrarPagamento(int id, double valorPago,
+        int quantidadeParcelas, String formaPagamento) {
+
+          Atendimento atendimento = getAtendimento(id);
+
+          if (atendimento == null) {
+               throw new IllegalArgumentException("Atendimento não encontrado.");
+          }
+
+          atendimento.registrarPagamento(
+               valorPago, quantidadeParcelas, formaPagamento
+          );
+     }
+     public void pagarParcela(int id, double valor) {
+          Atendimento atendimento = getAtendimento(id);
+
+          if (atendimento == null) {
+               throw new IllegalArgumentException("Atendimento não encontrado.");
+          }
+
+          atendimento.pagarParcela(valor);
+     }
+     private boolean possuiRegistroMaisRecente(RegistroVacinal registro) {
+          for (RegistroVacinal outro : registrosVacinais) {
+
+               if (outro.getAnimal().getId() == registro.getAnimal().getId()
+                         && outro.getVacina().getNome().equals(registro.getVacina().getNome())
+                         && outro.getDataAplicacao().isAfter(registro.getDataAplicacao())) {
+
+                    return true;
+               }
+          }
+
+          return false;
+     }
 }

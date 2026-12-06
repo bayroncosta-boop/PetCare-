@@ -35,4 +35,15 @@ public class Pagamento {
      public boolean estaQuitado() {
           return valorPago >= valorTotal;
      }
+     public void registrarPagamento(double valor) {
+          if (!Double.isFinite(valor) || valor <= 0) {
+               throw new IllegalArgumentException("Valor inválido.");
+          }
+
+          if (valor > calcularSaldoDevedor()) {
+               throw new IllegalArgumentException("Valor superior ao saldo devedor.");
+          }
+
+          this.valorPago += valor;
+     }
 }

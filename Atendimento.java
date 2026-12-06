@@ -7,6 +7,8 @@ public class Atendimento {
     public static final String REALIZADO = "REALIZADO";
     public static final String CANCELADO = "CANCELADO";
 
+    private static int proximoId=1;
+
     private int id;
     private Animal animal;
     private Profissional profissional;
@@ -16,15 +18,14 @@ public class Atendimento {
     private LocalDateTime inicio;
     private LocalDateTime fim;
     private String status = AGENDADO;
-    private String observacoes = "";
-    private String procedimentos = "";
+    private String descricaoAtendimento = "";
     private int diasInternacao;
     private double custoMateriais;
     private double horasCirurgia;
     private double valorFinal;
 
     // Construtor
-    public Atendimento(int id, Animal animal, Profissional profissional,
+    public Atendimento(Animal animal, Profissional profissional,
             Servico servico, String sala,
             LocalDateTime inicio, LocalDateTime fim) {
 
@@ -40,9 +41,9 @@ public class Atendimento {
         if (sala == null || sala.isBlank())
             throw new IllegalArgumentException("Atendimento " + id + ": informe a sala.");
 
+        this.id = proximoId++;
         validarPeriodo(id, inicio, fim);
 
-        this.id = id;
         this.animal = animal;
         this.profissional = profissional;
         this.servico = servico;
@@ -63,18 +64,6 @@ public class Atendimento {
         }
     }
 
-    // Getters dos status
-    public static String getAgendado() {
-        return AGENDADO;
-    }
-
-    public static String getRealizado() {
-        return REALIZADO;
-    }
-
-    public static String getCancelado() {
-        return CANCELADO;
-    }
 
     // Getters
     public int getId() {
@@ -113,12 +102,8 @@ public class Atendimento {
         return status;
     }
 
-    public String getObservacoes() {
-        return observacoes;
-    }
-
-    public String getProcedimentos() {
-        return procedimentos;
+    public String getDescricaoAtendimento() {
+        return descricaoAtendimento;
     }
 
     public int getDiasInternacao() {
@@ -157,20 +142,9 @@ public class Atendimento {
         this.fim = fim;
     }
 
-    public void setSala(String sala) {
-        if (sala == null || sala.isBlank()) {
-            throw new IllegalArgumentException("Atendimento " + id + ": informe a sala.");
-        }
 
-        this.sala = sala;
-    }
-
-    public void setObservacoes(String observacoes) {
-        this.observacoes = (observacoes == null) ? "" : observacoes;
-    }
-
-    public void setProcedimentos(String procedimentos) {
-        this.procedimentos = (procedimentos == null) ? "" : procedimentos;
+    public void setDescricaoAtendimento(String descricaoAtendimento) {
+        this.descricaoAtendimento = (descricaoAtendimento == null) ? "" : descricaoAtendimento;
     }
 
     public void setDiasInternacao(int diasInternacao) {
@@ -199,13 +173,7 @@ public class Atendimento {
 
     // Calcular valor
     public double calcularValor() {
-        valorFinal = servico.calcularValor(
-                animal,
-                diasInternacao,
-                custoMateriais,
-                horasCirurgia);
-
-        return valorFinal;
+     return servico.calcularValor(this);
     }
 
     // Realizar atendimento
@@ -213,7 +181,7 @@ public class Atendimento {
         if (!status.equals(AGENDADO)) {
             throw new IllegalStateException("Atendimento " + id + ": não está agendado.");
         }
-
+        this.valorFinal = calcularValor();
         status = REALIZADO;
     }
 
@@ -227,11 +195,26 @@ public class Atendimento {
     }
 
     // Registrar pagamento
-    public void registrarPagamento(Pagamento pagamento) {
-        if (pagamento == null) {
-            throw new IllegalArgumentException("Atendimento " + id + ": pagamento inválido.");
+    public void registrarPagamento(double valorPago, int quantidadeParcelas, String formaPagamento) {
+        if (!status.equals(REALIZADO)) {
+            throw new IllegalStateException("Atendimento ainda não realizado.");
+        }
+        if (this.pagamento != null) {
+            throw new IllegalStateException("Já existe um pagamento registrado.");
         }
 
-        this.pagamento = pagamento;
+        this.pagamento = new Pagamento(
+            valorFinal,
+            valorPago,
+            quantidadeParcelas,
+            formaPagamento
+        );
+    }
+    public void pagarParcela(double valor) {
+        if (pagamento == null) {
+            throw new IllegalStateException("Nenhum pagamento registrado.");
+        }
+
+            pagamento.registrarPagamento(valor);
     }
 }

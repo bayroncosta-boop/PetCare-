@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class RegistroVacinal {
      private Animal animal;
@@ -7,11 +8,11 @@ public class RegistroVacinal {
      private LocalDate dataVencimento;
 
      // formato que a data deve ser passado: LocalDate data = LocalDate.of(2026, 12, 6);
-     public RegistroVacinal(Animal animal, Vacina vacina, LocalDate dataAplicacao, LocalDate dataVencimento) {
+     public RegistroVacinal(Animal animal, Vacina vacina, LocalDate dataAplicacao) {
           this.animal = animal;
           this.vacina = vacina;
           this.dataAplicacao = dataAplicacao;
-          this.dataVencimento = dataVencimento;
+          this.dataVencimento = dataAplicacao.plusDays(vacina.getValidadeVacina());
      }
 
      public boolean estaVencida() {
@@ -22,4 +23,15 @@ public class RegistroVacinal {
           LocalDate hoje = LocalDate.now();
           return !dataVencimento.isBefore(hoje) && !dataVencimento.isAfter(hoje.plusDays(dias));
      }
+
+     public Animal getAnimal() {
+          return animal;
+     }
+     public Vacina getVacina(){
+          return vacina;
+     }
+     public LocalDate getDataAplicacao(){
+          return dataAplicacao;
+     }
+     
 }

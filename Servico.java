@@ -1,25 +1,21 @@
+import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Servico {
-
-    private String nome;
-    private List<String> especiesPermitidas;
+    private  String nome; 
+    private List<String> especiesPermitidas  = new ArrayList<>();;
 
     public Servico(String nome) {
         this.nome = nome;
     }
-
-    public String getnome(){
+    public String getNome() {
         return nome;
-    }
-    public void setNome(String nome) {
-        this.nome = nome;
     }
     public List<String> getEspeciesPermitidas() {
         return especiesPermitidas;
     }
-    public void setEspeciesPermitidas(List<String> especiesPermitidas) {
-        this.especiesPermitidas = especiesPermitidas;
+    public void setEspeciesPermitidas(String especiePermitida) {
+        this.especiesPermitidas.add(especiePermitida);
     } 
 
     public boolean verificarCompatibilidade(Animal animal){
@@ -28,13 +24,8 @@ public abstract class Servico {
                 return  true; 
             }
         }
-        return  false;
+        return false;
     }
+
     public abstract double calcularValor(Atendimento atendimento);
-
-    public double calcularValor(Animal animal, int diasInternacao, double custoMateriais, double horasCirurgia) {
-
-        throw new UnsupportedOperationException("Unimplemented method 'calcularValor'");
-    }
-
 }
