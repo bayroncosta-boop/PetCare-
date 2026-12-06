@@ -7,7 +7,7 @@ public class Tutor {
      private int id;
      private String nome;
      private String telefone;
-     private List<Animal> animais=  new ArrayList<>();
+     private List<Animal> animais= new ArrayList<>();
 
      public Tutor(String nome, String telefone) {
           this.id = proximoId++;
