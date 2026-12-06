@@ -1,4 +1,6 @@
+
 import java.time.LocalDateTime;
+
 public class Atendimento {
 
     public static final String AGENDADO = "AGENDADO";
@@ -21,32 +23,47 @@ public class Atendimento {
     private double horasCirurgia;
     private double valorFinal;
 
+    // Construtor
+    public Atendimento(int id, Animal animal, Profissional profissional,
+            Servico servico, String sala,
+            LocalDateTime inicio, LocalDateTime fim) {
 
-    
-    public Atendimento(int id, Animal animal, Profissional profissional, Servico servico,  String sala,LocalDateTime inicio, LocalDateTime fim) {
-        if (animal == null)       throw new IllegalArgumentException("Atendimento " + id + ": falta o animal.");
-        if (profissional == null) throw new IllegalArgumentException("Atendimento " + id + ": falta o profissional.");
-        if (servico == null)      throw new IllegalArgumentException("Atendimento " + id + ": falta o serviço.");
-        if (sala == null || sala.isBlank()) throw new IllegalArgumentException("Atendimento " + id + ": informe a sala.");
+        if (animal == null)
+            throw new IllegalArgumentException("Atendimento " + id + ": falta o animal.");
+
+        if (profissional == null)
+            throw new IllegalArgumentException("Atendimento " + id + ": falta o profissional.");
+
+        if (servico == null)
+            throw new IllegalArgumentException("Atendimento " + id + ": falta o serviço.");
+
+        if (sala == null || sala.isBlank())
+            throw new IllegalArgumentException("Atendimento " + id + ": informe a sala.");
+
         validarPeriodo(id, inicio, fim);
-        
+
         this.id = id;
         this.animal = animal;
         this.profissional = profissional;
         this.servico = servico;
         this.inicio = inicio;
         this.fim = fim;
-        this.sala = sala; 
+        this.sala = sala;
     }
 
+    // Validar período
     private static void validarPeriodo(int id2, LocalDateTime inicio2, LocalDateTime fim2) {
-       if(inicio2 == null || fim2 == null){
+
+        if (inicio2 == null || fim2 == null) {
             throw new IllegalArgumentException("Atendimento " + id2 + ": informe início e fim.");
-       }
-       if(!fim2.isAfter(inicio2)){
-          throw new IllegalArgumentException("Atendimento " + id2 + ": o fim (" + fim2 + ") deve ser depois do início (" + inicio2 + ").");
-       }
+        }
+
+        if (!fim2.isAfter(inicio2)) {
+            throw new IllegalArgumentException("Atendimento " + id2 + ": o fim deve ser depois do início.");
+        }
     }
+
+    // Getters dos status
     public static String getAgendado() {
         return AGENDADO;
     }
@@ -59,6 +76,7 @@ public class Atendimento {
         return CANCELADO;
     }
 
+    // Getters
     public int getId() {
         return id;
     }
@@ -118,7 +136,9 @@ public class Atendimento {
     public double getValorFinal() {
         return valorFinal;
     }
-    @Override //Resumo do atendimento
+
+    // Resumo do atendimento
+    @Override
     public String toString() {
         return "Atendimento{id=" + id
                 + ", animal=" + animal.getId()
@@ -128,38 +148,90 @@ public class Atendimento {
                 + ", fim=" + fim
                 + ", status=" + status
                 + ", valorFinal=" + valorFinal + "}";
-    } 
+    }
+
+    // Setters
     public void setPeriodo(LocalDateTime inicio, LocalDateTime fim) {
         validarPeriodo(id, inicio, fim);
         this.inicio = inicio;
         this.fim = fim;
     }
+
     public void setSala(String sala) {
         if (sala == null || sala.isBlank()) {
             throw new IllegalArgumentException("Atendimento " + id + ": informe a sala.");
         }
+
         this.sala = sala;
     }
+
     public void setObservacoes(String observacoes) {
         this.observacoes = (observacoes == null) ? "" : observacoes;
     }
+
+    public void setProcedimentos(String procedimentos) {
+        this.procedimentos = (procedimentos == null) ? "" : procedimentos;
+    }
+
     public void setDiasInternacao(int diasInternacao) {
         if (diasInternacao < 0) {
-            throw new IllegalArgumentException("Atendimento " + id + ": dias de internação negativos (" + diasInternacao + ").");
+            throw new IllegalArgumentException("Atendimento " + id + ": dias de internação negativos.");
         }
+
         this.diasInternacao = diasInternacao;
     }
+
     public void setCustoMateriais(double custoMateriais) {
-        if (custoMateriais < 0) {
-            throw new IllegalArgumentException("Atendimento " + id + ": custo de materiais negativo (" + custoMateriais + ").");
+        if (!Double.isFinite(custoMateriais) || custoMateriais < 0) {
+            throw new IllegalArgumentException("Atendimento " + id + ": custo de materiais inválido.");
         }
+
         this.custoMateriais = custoMateriais;
     }
+
     public void setHorasCirurgia(double horasCirurgia) {
-        if (horasCirurgia < 0) {
-            throw new IllegalArgumentException("Atendimento " + id + ": horas de cirurgia negativas (" + horasCirurgia + ").");
+        if (!Double.isFinite(horasCirurgia) || horasCirurgia < 0) {
+            throw new IllegalArgumentException("Atendimento " + id + ": horas de cirurgia inválidas.");
         }
+
         this.horasCirurgia = horasCirurgia;
     }
-    
+
+    // Calcular valor
+    public double calcularValor() {
+        valorFinal = servico.calcularValor(
+                animal,
+                diasInternacao,
+                custoMateriais,
+                horasCirurgia);
+
+        return valorFinal;
+    }
+
+    // Realizar atendimento
+    public void realizar() {
+        if (!status.equals(AGENDADO)) {
+            throw new IllegalStateException("Atendimento " + id + ": não está agendado.");
+        }
+
+        status = REALIZADO;
+    }
+
+    // Cancelar atendimento
+    public void cancelar() {
+        if (!status.equals(AGENDADO)) {
+            throw new IllegalStateException("Atendimento " + id + ": não pode ser cancelado.");
+        }
+
+        status = CANCELADO;
+    }
+
+    // Registrar pagamento
+    public void registrarPagamento(Pagamento pagamento) {
+        if (pagamento == null) {
+            throw new IllegalArgumentException("Atendimento " + id + ": pagamento inválido.");
+        }
+
+        this.pagamento = pagamento;
+    }
 }

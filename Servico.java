@@ -31,4 +31,10 @@ public abstract class Servico {
         return  false;
     }
     public abstract double calcularValor(Atendimento atendimento);
+
+    public double calcularValor(Animal animal, int diasInternacao, double custoMateriais, double horasCirurgia) {
+
+        throw new UnsupportedOperationException("Unimplemented method 'calcularValor'");
+    }
+
 }
