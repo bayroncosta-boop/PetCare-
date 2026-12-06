@@ -1,5 +1,7 @@
 
 
+package modelo;
+
 public class Animal{
      private static int proximoId = 1;
 

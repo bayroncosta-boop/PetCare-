@@ -1,3 +1,7 @@
+package servico;
+
+import modelo.Atendimento;
+
 public class BanhoETosa extends Servico {
     private double precoBase;
 

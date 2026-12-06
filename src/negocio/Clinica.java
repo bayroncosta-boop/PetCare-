@@ -1,3 +1,13 @@
+package negocio;
+
+import modelo.Animal;
+import modelo.Atendimento;
+import modelo.Profissional;
+import modelo.RegistroVacinal;
+import modelo.Tutor;
+import modelo.Vacina;
+import servico.Servico;
+import servico.Vacinacao;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;

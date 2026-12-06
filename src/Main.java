@@ -1,3 +1,11 @@
+import modelo.Animal;
+import modelo.Atendimento;
+import modelo.Profissional;
+import modelo.Tutor;
+import modelo.Vacina;
+import negocio.Clinica;
+import servico.Consulta;
+import servico.Vacinacao;
 import java.time.LocalDateTime;
 import java.util.List;
 

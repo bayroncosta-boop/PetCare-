@@ -1,3 +1,8 @@
+package servico;
+
+import modelo.Atendimento;
+import modelo.Vacina;
+
 public class Vacinacao extends Servico {
     private Vacina vacina; 
     private double preco;

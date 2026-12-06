@@ -1,3 +1,6 @@
+package modelo;
+
+import servico.Servico;
 import java.util.ArrayList;
 import java.util.List;
 

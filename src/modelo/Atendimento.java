@@ -1,4 +1,7 @@
 
+package modelo;
+
+import servico.Servico;
 import java.time.LocalDateTime;
 
 public class Atendimento {

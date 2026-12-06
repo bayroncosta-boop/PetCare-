@@ -1,3 +1,7 @@
+package servico;
+
+import modelo.Atendimento;
+
 public class Internacao extends Servico {
     private static final double valorDiario = 150.0;
 

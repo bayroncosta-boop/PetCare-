@@ -1,3 +1,7 @@
+package servico;
+
+import modelo.Atendimento;
+
 public class Consulta extends Servico {
     private static final double precoFixo = 100.0;
 

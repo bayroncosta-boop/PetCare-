@@ -1,3 +1,5 @@
+package modelo;
+
 public class Pagamento {
      private double valorTotal;
      private double valorPago;

@@ -1,3 +1,7 @@
+package servico;
+
+import modelo.Animal;
+import modelo.Atendimento;
 import java.util.ArrayList;
 import java.util.List;
 
