@@ -6,12 +6,11 @@ public class Profissional {
 
     private int id; 
     private  String nome; 
-    private List<String> habilitacoes;
+    private List<String> habilitacoes = new ArrayList<>();
     
     public Profissional(String nome) {
         this.id = proximoId++;
         this.nome = nome;
-        this.habilitacoes = new ArrayList<>();
     }
 
     public int getId() {
@@ -28,6 +27,10 @@ public class Profissional {
 
     // CONSULTA, BANHO_E_TOSA, INTERNACAO, CIRURGIA, VACINACAO
     public void setHabilitacoes(String habilitacao) {
+        if (!List.of("CONSULTA", "BANHO_E_TOSA", "INTERNACAO",
+                "CIRURGIA", "VACINACAO").contains(habilitacao)) {
+        throw new IllegalArgumentException("Habilitação inválida.");
+    }
         this.habilitacoes.add(habilitacao);
     } 
 
