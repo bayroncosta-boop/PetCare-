@@ -107,6 +107,10 @@ public class Clinica {
      }
 
      public void agendar(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim){
+          criarAgendamento(animal, profissional, servico, sala, inicio, fim, null);
+     }
+
+     private Atendimento criarAgendamento(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim, Atendimento origem) {
           if (!animais.contains(animal)) {
           throw new IllegalArgumentException("Animal não cadastrado.");
           }
@@ -118,7 +122,7 @@ public class Clinica {
           if (!servicos.contains(servico)) {
           throw new IllegalArgumentException("Serviço não cadastrado.");
           }
-          Atendimento  atendimento = new Atendimento(animal, profissional, servico, sala, inicio, fim);
+          Atendimento atendimento = new Atendimento(animal, profissional, servico, sala, inicio, fim, this, origem);
      
           if (!servico.verificarCompatibilidade(animal)) {
                throw new IllegalArgumentException("Serviço incompatível com a espécie.");
@@ -126,20 +130,36 @@ public class Clinica {
           if (!profissional.podeRealizar(servico)) {
                throw new IllegalArgumentException("Profissional não habilitado.");
           }
-          verificarDisponibilidade(atendimento);
+          verificarDisponibilidade(atendimento, inicio, fim);
           atendimentos.add(atendimento);
-
+          return atendimento;
      }
-     private void verificarDisponibilidade(Atendimento novo) {
+
+     public Atendimento agendarRetorno(int idOrigem, Profissional profissional, Servico servico,
+               String sala, LocalDateTime inicio, LocalDateTime fim) {
+          Atendimento origem = getAtendimento(idOrigem);
+          if (origem == null || !origem.getStatus().equals(Atendimento.REALIZADO)) {
+               throw new IllegalArgumentException("O atendimento de origem deve existir e estar realizado.");
+          }
+          return criarAgendamento(origem.getAnimal(), profissional, servico, sala, inicio, fim, origem);
+     }
+
+     public void validarReagendamento(Atendimento atendimento, LocalDateTime inicio, LocalDateTime fim) {
+          if (!atendimentos.contains(atendimento) || !atendimento.getStatus().equals(Atendimento.AGENDADO)) {
+               throw new IllegalStateException("Apenas atendimentos agendados da clínica podem ser alterados.");
+          }
+          verificarDisponibilidade(atendimento, inicio, fim);
+     }
+     private void verificarDisponibilidade(Atendimento novo, LocalDateTime inicio, LocalDateTime fim) {
           for (Atendimento atendimento : atendimentos) {
 
-               if (atendimento.getStatus().equals(Atendimento.CANCELADO)) {
+               if (atendimento == novo || atendimento.getStatus().equals(Atendimento.CANCELADO)) {
                     continue;
                }
 
                boolean conflitoHorario =
-                    novo.getInicio().isBefore(atendimento.getFim()) &&
-                    novo.getFim().isAfter(atendimento.getInicio());
+                    inicio.isBefore(atendimento.getFim()) &&
+                    fim.isAfter(atendimento.getInicio());
 
                if (conflitoHorario) {
 

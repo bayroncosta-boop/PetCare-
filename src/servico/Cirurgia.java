@@ -15,6 +15,9 @@ public class Cirurgia extends Servico {
 
     @Override
     public double calcularValor(Atendimento atendimento) {
+        if (atendimento.getHorasCirurgia() <= 0) {
+            throw new IllegalArgumentException("Informe o tempo de cirurgia maior que zero.");
+        }
         return atendimento.getCustoMateriais() +
                 atendimento.getHorasCirurgia() * ValorHora;
     }

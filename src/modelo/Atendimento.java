@@ -2,6 +2,7 @@
 package modelo;
 
 import servico.Servico;
+import negocio.Clinica;
 import java.time.LocalDateTime;
 
 public class Atendimento {
@@ -26,11 +27,18 @@ public class Atendimento {
     private double custoMateriais;
     private double horasCirurgia;
     private double valorFinal;
+    private Clinica clinica;
+    private Atendimento atendimentoOrigem;
 
     // Construtor
     public Atendimento(Animal animal, Profissional profissional,
             Servico servico, String sala,
             LocalDateTime inicio, LocalDateTime fim) {
+        this(animal, profissional, servico, sala, inicio, fim, null, null);
+    }
+
+    public Atendimento(Animal animal, Profissional profissional, Servico servico, String sala,
+            LocalDateTime inicio, LocalDateTime fim, Clinica clinica, Atendimento atendimentoOrigem) {
 
         if (animal == null)
             throw new IllegalArgumentException("Atendimento " + id + ": falta o animal.");
@@ -53,6 +61,8 @@ public class Atendimento {
         this.inicio = inicio;
         this.fim = fim;
         this.sala = sala;
+        this.clinica = clinica;
+        this.atendimentoOrigem = atendimentoOrigem;
     }
 
     // Validar período
@@ -125,6 +135,10 @@ public class Atendimento {
         return valorFinal;
     }
 
+    public Atendimento getAtendimentoOrigem() {
+        return atendimentoOrigem;
+    }
+
     // Resumo do atendimento
     @Override
     public String toString() {
@@ -141,6 +155,10 @@ public class Atendimento {
     // Setters
     public void setPeriodo(LocalDateTime inicio, LocalDateTime fim) {
         validarPeriodo(id, inicio, fim);
+        if (clinica == null) {
+            throw new IllegalStateException("Reagendamento disponível apenas para atendimentos da clínica.");
+        }
+        clinica.validarReagendamento(this, inicio, fim);
         this.inicio = inicio;
         this.fim = fim;
     }

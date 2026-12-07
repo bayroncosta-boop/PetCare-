@@ -16,6 +16,9 @@ public class Internacao extends Servico {
 
     @Override
     public double calcularValor(Atendimento atendimento) {
+         if (atendimento.getDiasInternacao() <= 0) {
+             throw new IllegalArgumentException("Informe pelo menos um dia de internação.");
+         }
          return valorDiario * atendimento.getDiasInternacao();
     }
 }

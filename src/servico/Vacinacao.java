@@ -1,6 +1,7 @@
 package servico;
 
 import modelo.Atendimento;
+import modelo.Animal;
 import modelo.Vacina;
 
 public class Vacinacao extends Servico {
@@ -8,6 +9,9 @@ public class Vacinacao extends Servico {
     private double preco;
     public Vacinacao( Vacina vacina, double preco) {
         super("VACINACAO");
+        if (!Double.isFinite(preco) || preco < 0) {
+            throw new IllegalArgumentException("Preço inválido.");
+        }
         this.vacina = vacina;
         this.preco = preco;
     }
@@ -16,6 +20,11 @@ public class Vacinacao extends Servico {
     }
     public double getPreco() {
         return preco;
+    }
+
+    @Override
+    public boolean verificarCompatibilidade(Animal animal) {
+        return super.verificarCompatibilidade(animal) && vacina.verificarCompatibilidade(animal);
     }
 
     @Override 

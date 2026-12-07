@@ -1,11 +1,14 @@
 package modelo;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Vacina {
      private String nome;
      private int validadeVacina;
      private List<String> especiesPermitidas;
+     private Map<String, Integer> validadePorEspecie = new HashMap<>();
 
      public Vacina(String nome, int validadeVacina, List<String> especiesPermitidas) {
           this.nome = nome;
@@ -23,6 +26,15 @@ public class Vacina {
      }
      public int getValidadeVacina(){
           return validadeVacina;
+     }
+     public void setValidadeParaEspecie(String especie, int dias) {
+          if (especie == null || dias <= 0) {
+               throw new IllegalArgumentException("Espécie ou validade inválida para a vacina.");
+          }
+          validadePorEspecie.put(especie.toLowerCase(), dias);
+     }
+     public int getValidadeParaEspecie(String especie) {
+          return validadePorEspecie.getOrDefault(especie.toLowerCase(), validadeVacina);
      }
      public String getNome(){
           return nome;
