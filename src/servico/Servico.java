@@ -4,8 +4,11 @@ import modelo.Animal;
 import modelo.Atendimento;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.Serializable;
 
-public abstract class Servico {
+public abstract class Servico  implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     private  String nome; 
     private List<String> especiesPermitidas  = new ArrayList<>();;
 

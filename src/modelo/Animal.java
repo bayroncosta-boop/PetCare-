@@ -1,8 +1,12 @@
 
 
 package modelo;
+import java.io.Serializable;
 
-public class Animal{
+public class Animal  implements Serializable{
+
+     private static final long serialVersionUID = 1L;
+
      private static int proximoId = 1;
 
 
@@ -43,7 +47,10 @@ public class Animal{
      public String toString(){
           return nome;
      }
-     
+     public static void atualizarProximoId(int idExistente) {
+          proximoId = Math.max(proximoId, idExistente + 1);
+     }
+               
 
      
 

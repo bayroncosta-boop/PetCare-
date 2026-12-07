@@ -2,8 +2,11 @@ package modelo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.io.Serializable;
 
-public class RegistroVacinal {
+public class RegistroVacinal  implements Serializable{
+     private static final long serialVersionUID = 1L;
+     
      private Animal animal;
      private Vacina vacina;
      private LocalDate dataAplicacao;
@@ -11,10 +14,13 @@ public class RegistroVacinal {
 
      // formato que a data deve ser passado: LocalDate data = LocalDate.of(2026, 12, 6);
      public RegistroVacinal(Animal animal, Vacina vacina, LocalDate dataAplicacao) {
+          if (!vacina.verificarCompatibilidade(animal)) {
+               throw new IllegalArgumentException("Vacina incompatível com a espécie.");
+          }
           this.animal = animal;
           this.vacina = vacina;
           this.dataAplicacao = dataAplicacao;
-          this.dataVencimento = dataAplicacao.plusDays(vacina.getValidadeVacina());
+          this.dataVencimento = dataAplicacao.plusDays(vacina.getValidadeParaEspecie(animal.getEspecie()));
      }
 
      public boolean estaVencida() {
@@ -34,6 +40,9 @@ public class RegistroVacinal {
      }
      public LocalDate getDataAplicacao(){
           return dataAplicacao;
+     }
+     public LocalDate getDataVencimento() {
+          return dataVencimento;
      }
      
 }
