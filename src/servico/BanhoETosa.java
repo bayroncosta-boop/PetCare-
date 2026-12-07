@@ -3,6 +3,7 @@ package servico;
 import modelo.Atendimento;
 
 public class BanhoETosa extends Servico {
+    private static final long serialVersionUID = 1L;
     private double precoBase;
 
     public BanhoETosa(String nome, double precoBase) {

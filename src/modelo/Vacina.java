@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
-public class Vacina {
+import java.io.Serializable;
+public class Vacina  implements Serializable {
+     private static final long serialVersionUID = 1L;
+     
      private String nome;
      private int validadeVacina;
      private List<String> especiesPermitidas;

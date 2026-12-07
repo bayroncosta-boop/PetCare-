@@ -2,8 +2,11 @@ package modelo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.io.Serializable;
 
-public class RegistroVacinal {
+public class RegistroVacinal  implements Serializable{
+     private static final long serialVersionUID = 1L;
+     
      private Animal animal;
      private Vacina vacina;
      private LocalDate dataAplicacao;

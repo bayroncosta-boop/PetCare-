@@ -3,9 +3,15 @@ package modelo;
 
 import servico.Servico;
 import negocio.Clinica;
+
+
 import java.time.LocalDateTime;
 
-public class Atendimento {
+import java.io.Serializable;
+
+public class Atendimento   implements Serializable{
+
+    private static final long serialVersionUID = 1L;
 
     public static final String AGENDADO = "AGENDADO";
     public static final String REALIZADO = "REALIZADO";
@@ -237,5 +243,8 @@ public class Atendimento {
         }
 
             pagamento.registrarPagamento(valor);
+    }
+    public static void atualizarProximoId(int idExistente) {
+        proximoId = Math.max(proximoId, idExistente + 1);
     }
 }

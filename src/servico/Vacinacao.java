@@ -5,6 +5,7 @@ import modelo.Animal;
 import modelo.Vacina;
 
 public class Vacinacao extends Servico {
+    private static final long serialVersionUID = 1L;
     private Vacina vacina; 
     private double preco;
     public Vacinacao( Vacina vacina, double preco) {

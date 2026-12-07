@@ -1,11 +1,17 @@
 package modelo;
+import java.io.Serializable;
 
-public class Pagamento {
+public class Pagamento  implements Serializable{
+     private static final long serialVersionUID = 1L;
+     
      private double valorTotal;
      private double valorPago;
      private int quantidadeParcelas;
      private String formaPagamento;
      private static final double VALOR_MINIMO_PARCELAMENTO = 100.0;
+
+
+     
 
      public Pagamento(double valorTotal, double valorPago, String formaPagamento) {
           this(valorTotal, valorPago, 1, formaPagamento);

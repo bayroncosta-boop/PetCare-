@@ -3,7 +3,10 @@ package modelo;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Tutor {
+import java.io.Serializable;
+
+public class Tutor  implements Serializable{
+     private static final long serialVersionUID = 1L;
      private static int proximoId=1;
 
      private int id;
@@ -36,7 +39,10 @@ public class Tutor {
      public List<Animal> getAnimais() {
           return animais;
      }
-     
+     public static void atualizarProximoId(int idExistente) {
+          proximoId = Math.max(proximoId, idExistente + 1);
+     }
+          
 
      
      

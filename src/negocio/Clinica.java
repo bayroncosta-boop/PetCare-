@@ -13,7 +13,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Clinica {
+import java.io.Serializable;
+
+public class Clinica implements Serializable {
+     private static final long serialVersionUID = 1L;
+
      private List<Tutor> tutores = new ArrayList<>();
      private List<Animal> animais = new ArrayList<>();
      private List<Profissional> profissionais = new ArrayList<>();
@@ -344,5 +348,22 @@ public class Clinica {
           }
 
           return false;
+     }
+     public void atualizarContadores() {
+          for (Animal animal : animais) {
+               Animal.atualizarProximoId(animal.getId());
+          }
+
+          for (Tutor tutor : tutores) {
+               Tutor.atualizarProximoId(tutor.getId());
+          }
+
+          for (Profissional profissional : profissionais) {
+               Profissional.atualizarProximoId(profissional.getId());
+          }
+
+          for (Atendimento atendimento : atendimentos) {
+               Atendimento.atualizarProximoId(atendimento.getId());
+          }
      }
 }
