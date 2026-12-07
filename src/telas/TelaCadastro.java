@@ -1,182 +1,271 @@
+
 package telas;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.ArrayList;
+import negocio.Clinica;
 
 public class TelaCadastro extends JPanel {
+    private Clinica clinica;
 
-    private JTabbedPane abasCadastro;
+    // CORES
+    private Color laranja = new Color(238, 137, 55);
+    private Color fundo = new Color(249, 247, 243);
+    private Color texto = new Color(55, 55, 55);
 
-    public TelaCadastro() {
+    // CONTROLE DAS TELAS
+    private CardLayout layout = new CardLayout();
+    private JPanel conteudo = new JPanel(layout);
 
-        setLayout(new BorderLayout());
-        setBackground(new Color(245, 246, 248));
+    private JButton botaoAtual;
 
-        abasCadastro = new JTabbedPane();
+    public TelaCadastro(Clinica clinica) {
+        this.clinica = clinica;
+        setLayout(new BorderLayout(15, 20));
+        setBackground(Color.WHITE);
 
-        abasCadastro.addTab("Tutores", criarFormulario(
-            "Cadastro de Tutores",
-            "Cadastre os responsáveis pelos animais.",
-            new String[]{
-                "Nome completo", "CPF", "Telefone",
-                "E-mail", "Endereço"
-            }
-        ));
+        // BOTÕES DE NAVEGAÇÃO
+        JPanel menu = new JPanel(new GridLayout(1, 4, 10, 0));
+        menu.setBackground(Color.WHITE);
 
-        abasCadastro.addTab("Animais", criarFormulario(
-            "Cadastro de Animais",
-            "Registre os animais e seus respectivos tutores.",
-            new String[]{
-                "Nome do animal", "Espécie", "Raça",
-                "Sexo", "Data de nascimento", "Peso (kg)",
-                "Porte", "Tutor"
-            }
-        ));
+        adicionarBotao(menu, "Tutores", "tutores");
+        adicionarBotao(menu, "Animais", "animais");
+        adicionarBotao(menu, "Profissionais", "profissionais");
+        adicionarBotao(menu, "Serviços", "servicos");
 
-        abasCadastro.addTab("Profissionais", criarFormulario(
-            "Cadastro de Profissionais",
-            "Cadastre os profissionais da clínica.",
-            new String[]{
-                "Nome completo", "CPF", "Telefone",
-                "E-mail", "Registro profissional",
-                "Especialidade"
-            }
-        ));
+        // FORMULÁRIOS
+        conteudo.setBackground(fundo);
 
-        abasCadastro.addTab("Serviços", criarFormulario(
-            "Cadastro de Serviços",
-            "Gerencie os serviços oferecidos pela clínica.",
-            new String[]{
-                "Nome do serviço", "Descrição",
-                "Valor base (R$)", "Categoria"
-            }
-        ));
+        conteudo.add(criarFormulario("Cadastro de Tutores",
+                "Cadastre os responsáveis pelos animais.",
+                new String[] {
+                        "Nome completo", "CPF", "Telefone",
+                        "E-mail", "Endereço"
+                }), "tutores");
 
-        add(abasCadastro, BorderLayout.CENTER);
+        conteudo.add(criarFormulario("Cadastro de Animais",
+                "Registre os animais e seus respectivos tutores.",
+                new String[] {
+                        "Nome do animal", "Espécie", "Raça",
+                        "Sexo", "Data de nascimento", "Peso (kg)",
+                        "Porte", "Tutor"
+                }), "animais");
+
+        conteudo.add(criarFormulario("Cadastro de Profissionais",
+                "Cadastre os profissionais da clínica.",
+                new String[] {
+                        "Nome completo", "CPF", "Telefone",
+                        "E-mail", "Registro profissional",
+                        "Especialidade"
+                }), "profissionais");
+
+        conteudo.add(criarFormulario("Cadastro de Serviços",
+                "Gerencie os serviços oferecidos pela clínica.",
+                new String[] {
+                        "Nome do serviço", "Descrição",
+                        "Valor base (R$)", "Categoria"
+                }), "servicos");
+
+        add(menu, BorderLayout.NORTH);
+        add(conteudo, BorderLayout.CENTER);
+
+        // ABRIR PRIMEIRA TELA
+        abrirTela("tutores", (JButton) menu.getComponent(0));
     }
 
+    // CRIAR BOTÕES
+    private void adicionarBotao(JPanel menu, String nome, String tela) {
+
+        JButton botao = new JButton(nome);
+
+        botao.setFont(new Font("Arial", Font.BOLD, 13));
+        botao.setForeground(texto);
+        botao.setBackground(fundo);
+        botao.setFocusPainted(false);
+        botao.setBorderPainted(false);
+        botao.setOpaque(true);
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        botao.addActionListener(e -> abrirTela(tela, botao));
+
+        menu.add(botao);
+    }
+
+    // TROCAR DE FORMULÁRIO
+    private void abrirTela(String nome, JButton botao) {
+
+        layout.show(conteudo, nome);
+
+        if (botaoAtual != null) {
+            botaoAtual.setBackground(fundo);
+            botaoAtual.setForeground(texto);
+        }
+
+        botao.setBackground(new Color(255, 239, 222));
+        botao.setForeground(laranja);
+
+        botaoAtual = botao;
+    }
+
+    // CRIAR FORMULÁRIO
     private JPanel criarFormulario(
-        String titulo,
-        String descricao,
-        String[] campos
-    ) {
+            String titulo,
+            String descricao,
+            String[] campos) {
 
-        Color corFundo = new Color(245, 246, 248);
+        JPanel pagina = new JPanel(new BorderLayout(0, 20));
+        pagina.setBackground(Color.WHITE);
 
-        JPanel painel = new JPanel(new BorderLayout(0, 20));
-        painel.setBackground(corFundo);
-        painel.setBorder(new EmptyBorder(25, 30, 20, 30));
+        pagina.setBorder(new EmptyBorder(20, 20, 20, 20));
 
-        // Cabeçalho
+        // CABEÇALHO
         JPanel cabecalho = new JPanel();
         cabecalho.setLayout(new BoxLayout(cabecalho, BoxLayout.Y_AXIS));
-        cabecalho.setBackground(corFundo);
+        cabecalho.setBackground(Color.WHITE);
 
         JLabel lblTitulo = new JLabel(titulo);
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 23));
+        lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
+        lblTitulo.setForeground(texto);
 
         JLabel lblDescricao = new JLabel(descricao);
         lblDescricao.setFont(new Font("Arial", Font.PLAIN, 13));
         lblDescricao.setForeground(Color.GRAY);
 
         cabecalho.add(lblTitulo);
-        cabecalho.add(Box.createVerticalStrut(6));
+        cabecalho.add(Box.createVerticalStrut(7));
         cabecalho.add(lblDescricao);
 
-        // Campos do formulário
-        JPanel formulario = new JPanel(new GridBagLayout());
-        formulario.setBackground(corFundo);
+        // CAMPOS
+        JPanel formulario = new JPanel(new GridLayout(0, 2, 15, 15));
+        formulario.setBackground(Color.WHITE);
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
-        gbc.insets = new Insets(0, 0, 14, 20);
-        gbc.anchor = GridBagConstraints.NORTH;
+        ArrayList<JComponent> componentes = new ArrayList<>();
 
-        int i = 0;
         for (String campo : campos) {
 
             JPanel grupo = new JPanel(new BorderLayout(0, 5));
-            grupo.setBackground(corFundo);
+            grupo.setBackground(Color.WHITE);
 
             JLabel label = new JLabel(campo);
             label.setFont(new Font("Arial", Font.BOLD, 12));
+            label.setForeground(texto);
 
-            JComponent componente;
+            JComponent entrada;
 
             if (campo.equals("Espécie")) {
-                componente = new JComboBox<>(new String[]{
-                    "Cachorro", "Gato", "Ave", "Cavalo", "Outro"
+                entrada = new JComboBox<>(new String[] {
+                        "Cachorro", "Gato", "Ave", "Cavalo", "Outro"
                 });
 
             } else if (campo.equals("Sexo")) {
-                componente = new JComboBox<>(new String[]{
-                    "Macho", "Fêmea"
+                entrada = new JComboBox<>(new String[] {
+                        "Macho", "Fêmea"
                 });
 
             } else if (campo.equals("Porte")) {
-                componente = new JComboBox<>(new String[]{
-                    "Pequeno", "Médio", "Grande"
+                entrada = new JComboBox<>(new String[] {
+                        "Pequeno", "Médio", "Grande"
                 });
 
             } else if (campo.equals("Categoria")) {
-                componente = new JComboBox<>(new String[]{
-                    "Consulta", "Vacinação", "Banho e Tosa",
-                    "Cirurgia", "Internação", "Outro"
+                entrada = new JComboBox<>(new String[] {
+                        "Consulta", "Vacinação", "Banho e Tosa",
+                        "Cirurgia", "Internação", "Outro"
                 });
 
             } else if (campo.equals("Tutor")) {
-                componente = new JComboBox<>();
+                entrada = new JComboBox<>();
 
             } else {
-                componente = new JTextField();
-                componente.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(200, 200, 200)),
-                    new EmptyBorder(4, 8, 4, 8)
-                ));
+                entrada = new JTextField();
             }
 
-            componente.setPreferredSize(new Dimension(200, 32));
-            componente.setFont(new Font("Arial", Font.PLAIN, 13));
+            entrada.setFont(new Font("Arial", Font.PLAIN, 13));
+            entrada.setPreferredSize(new Dimension(200, 35));
 
             grupo.add(label, BorderLayout.NORTH);
-            grupo.add(componente, BorderLayout.CENTER);
+            grupo.add(entrada, BorderLayout.CENTER);
 
-            gbc.gridx = i % 2;
-            gbc.gridy = i / 2;
-            gbc.weighty = 0;
-            gbc.gridwidth = 1;
-            formulario.add(grupo, gbc);
-            i++;
+            formulario.add(grupo);
+            componentes.add(entrada);
         }
 
-        // Empurra tudo para o topo
-        gbc.gridx = 0;
-        gbc.gridy = (i / 2) + 1;
-        gbc.weighty = 1.0;
-        gbc.gridwidth = 2;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        formulario.add(Box.createVerticalGlue(), gbc);
-
-        // Botões
-        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        botoes.setBackground(corFundo);
-
+        // BOTÕES
         JButton btnLimpar = new JButton("Limpar");
         JButton btnSalvar = new JButton("Salvar");
 
-        btnLimpar.setPreferredSize(new Dimension(90, 32));
-        btnSalvar.setPreferredSize(new Dimension(90, 32));
+        btnLimpar.addActionListener(e -> {
+
+            for (JComponent campo : componentes) {
+
+                if (campo instanceof JTextField) {
+                    ((JTextField) campo).setText("");
+
+                } else if (campo instanceof JComboBox) {
+                    JComboBox<?> combo = (JComboBox<?>) campo;
+
+                    if (combo.getItemCount() > 0) {
+                        combo.setSelectedIndex(0);
+                    }
+                }
+            }
+        });
+
+        btnSalvar.addActionListener(e -> {
+
+            // CADASTRO DE TUTORES
+            if (titulo.equals("Cadastro de Tutores")) {
+
+                String nome = ((JTextField) componentes.get(0)).getText().trim();
+                String telefone = ((JTextField) componentes.get(2)).getText().trim();
+
+                if (nome.isEmpty() || telefone.isEmpty()) {
+                    JOptionPane.showMessageDialog(this,
+                            "Preencha o nome e o telefone do tutor.");
+                    return;
+                }
+
+                try {
+                    clinica.cadastrarTutor(nome, telefone);
+
+                    JOptionPane.showMessageDialog(this,
+                            "Tutor cadastrado com sucesso!");
+
+                    for (JComponent campo : componentes) {
+                        if (campo instanceof JTextField) {
+                            ((JTextField) campo).setText("");
+                        }
+                    }
+
+                } catch (Exception erro) {
+                    JOptionPane.showMessageDialog(this,
+                            "Erro ao cadastrar tutor: " + erro.getMessage());
+                }
+            }
+        });
+
+        btnSalvar.setBackground(laranja);
+        btnSalvar.setForeground(Color.WHITE);
+
+        btnLimpar.setBackground(fundo);
+        btnLimpar.setForeground(texto);
+
+        btnSalvar.setFocusPainted(false);
+        btnLimpar.setFocusPainted(false);
+
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        botoes.setBackground(Color.WHITE);
 
         botoes.add(btnLimpar);
         botoes.add(btnSalvar);
 
-        // Montagem
-        painel.add(cabecalho, BorderLayout.NORTH);
-        painel.add(formulario, BorderLayout.CENTER);
-        painel.add(botoes, BorderLayout.SOUTH);
+        // ORGANIZAÇÃO
+        pagina.add(cabecalho, BorderLayout.NORTH);
+        pagina.add(formulario, BorderLayout.CENTER);
+        pagina.add(botoes, BorderLayout.SOUTH);
 
-        return painel;
+        return pagina;
     }
 }
