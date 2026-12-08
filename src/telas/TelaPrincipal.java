@@ -225,7 +225,7 @@ public class TelaPrincipal extends JFrame {
         painel.setBorder(new EmptyBorder(20, 25, 20, 25));
 
         // IMAGEM DE FUNDO
-        ImageIcon imagem = new ImageIcon("imagens/fundo.png");
+        ImageIcon imagem = new ImageIcon("src/assets/fundo.png");
 
         JPanel banner = new JPanel() {
 
