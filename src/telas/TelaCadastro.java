@@ -7,9 +7,19 @@ import java.awt.*;
 import java.util.ArrayList;
 import negocio.Clinica;
 import modelo.Especie;
+import modelo.Tutor;
+import modelo.Vacina;
+import servico.Servico;
+import servico.Consulta;
+import servico.Cirurgia;
+import servico.Internacao;
+import servico.BanhoETosa;
+import servico.Vacinacao;
 
 public class TelaCadastro extends JPanel {
     private Clinica clinica;
+    private JComboBox<Tutor> cbTutor;
+    private JComboBox<Vacina> cbVacina;
 
     // CORES
     private Color laranja = new Color(238, 137, 55);
@@ -99,6 +109,8 @@ public class TelaCadastro extends JPanel {
     // TROCAR DE FORMULÁRIO
     private void abrirTela(String nome, JButton botao) {
 
+        if (nome.equals("animais")) atualizarTutores();
+        if (nome.equals("servicos")) atualizarVacinas();
         layout.show(conteudo, nome);
 
         if (botaoAtual != null) {
@@ -176,8 +188,34 @@ public class TelaCadastro extends JPanel {
                         "Cirurgia", "Internação"
                 });
 
-            } else if (campo.equals("Tutor") || campo.equals("Vacina (para vacinação)")) {
-                entrada = new JComboBox<>();
+            } else if (campo.equals("Tutor")) {
+                cbTutor = new JComboBox<>();
+                cbTutor.setRenderer(new DefaultListCellRenderer() {
+                    @Override
+                    public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
+                            boolean selecionado, boolean foco) {
+                        super.getListCellRendererComponent(lista, valor, indice, selecionado, foco);
+                        if (valor instanceof Tutor) {
+                            Tutor tutor = (Tutor) valor;
+                            setText(tutor.getNome() + " (ID: " + tutor.getId() + ")");
+                        }
+                        return this;
+                    }
+                });
+                entrada = cbTutor;
+
+            } else if (campo.equals("Vacina (para vacinação)")) {
+                cbVacina = new JComboBox<>();
+                cbVacina.setRenderer(new DefaultListCellRenderer() {
+                    @Override
+                    public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
+                            boolean selecionado, boolean foco) {
+                        super.getListCellRendererComponent(lista, valor, indice, selecionado, foco);
+                        if (valor instanceof Vacina) setText(((Vacina) valor).getNome());
+                        return this;
+                    }
+                });
+                entrada = cbVacina;
 
             } else if (campo.equals("Habilitações")) {
                 JPanel habilitacoes = new JPanel(new GridLayout(0, 1));
@@ -211,6 +249,18 @@ public class TelaCadastro extends JPanel {
             posicao.gridy = componentes.size() / 2;
             formulario.add(grupo, posicao);
             componentes.add(entrada);
+        }
+
+        if (titulo.equals("Cadastro de Serviços")) {
+            JComboBox<?> tipo = (JComboBox<?>) componentes.get(0);
+            JTextField preco = (JTextField) componentes.get(2);
+            Runnable atualizarCampos = () -> {
+                String escolhido = (String) tipo.getSelectedItem();
+                preco.setEnabled("Banho e Tosa".equals(escolhido) || "Vacinação".equals(escolhido));
+                cbVacina.setEnabled("Vacinação".equals(escolhido));
+            };
+            tipo.addActionListener(e -> atualizarCampos.run());
+            atualizarCampos.run();
         }
 
         // BOTÕES
@@ -270,6 +320,75 @@ public class TelaCadastro extends JPanel {
                     JOptionPane.showMessageDialog(this,
                             "Erro ao cadastrar tutor: " + erro.getMessage());
                 }
+            } else if (titulo.equals("Cadastro de Animais")) {
+                String nome = ((JTextField) componentes.get(0)).getText().trim();
+                String especie = (String) ((JComboBox<?>) componentes.get(1)).getSelectedItem();
+                String porte = (String) ((JComboBox<?>) componentes.get(2)).getSelectedItem();
+                Tutor tutor = (Tutor) cbTutor.getSelectedItem();
+                if (nome.isEmpty() || tutor == null) {
+                    JOptionPane.showMessageDialog(this, "Informe o nome do animal e selecione um tutor cadastrado.");
+                    return;
+                }
+                try {
+                    clinica.cadastrarAnimal(nome, especie, porte, tutor.getId());
+                    JOptionPane.showMessageDialog(this, "Animal cadastrado com sucesso!");
+                    btnLimpar.doClick();
+                } catch (IllegalArgumentException erro) {
+                    JOptionPane.showMessageDialog(this, erro.getMessage());
+                }
+            } else if (titulo.equals("Cadastro de Vacinas")) {
+                String nome = ((JTextField) componentes.get(0)).getText().trim();
+                ArrayList<String> especies = especiesSelecionadas((JPanel) componentes.get(2));
+                if (nome.isEmpty() || especies.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Informe o nome e selecione ao menos uma espécie.");
+                    return;
+                }
+                try {
+                    int validade = Integer.parseInt(((JTextField) componentes.get(1)).getText().trim());
+                    if (validade <= 0) throw new NumberFormatException();
+                    clinica.cadastrarVacina(new Vacina(nome, validade, especies));
+                    JOptionPane.showMessageDialog(this, "Vacina cadastrada com sucesso!");
+                    btnLimpar.doClick();
+                } catch (NumberFormatException erro) {
+                    JOptionPane.showMessageDialog(this, "Informe uma validade em dias maior que zero.");
+                }
+            } else if (titulo.equals("Cadastro de Serviços")) {
+                String tipo = (String) ((JComboBox<?>) componentes.get(0)).getSelectedItem();
+                ArrayList<String> especies = especiesSelecionadas((JPanel) componentes.get(1));
+                if (especies.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Selecione ao menos uma espécie permitida.");
+                    return;
+                }
+                if ("Banho e Tosa".equals(tipo) && especies.contains("Ave")) {
+                    JOptionPane.showMessageDialog(this, "Banho e tosa não é permitido para aves.");
+                    return;
+                }
+                try {
+                    Servico servico;
+                    switch (tipo) {
+                        case "Consulta": servico = new Consulta(); break;
+                        case "Cirurgia": servico = new Cirurgia(); break;
+                        case "Internação": servico = new Internacao(); break;
+                        case "Banho e Tosa":
+                            servico = new BanhoETosa("BANHO_E_TOSA", lerPreco((JTextField) componentes.get(2)));
+                            break;
+                        case "Vacinação":
+                            Vacina vacina = (Vacina) cbVacina.getSelectedItem();
+                            if (vacina == null) throw new IllegalArgumentException("Selecione uma vacina cadastrada.");
+                            if (!vacina.getEspeciesPermitidas().containsAll(especies)) {
+                                throw new IllegalArgumentException("As espécies do serviço devem ser permitidas pela vacina selecionada.");
+                            }
+                            servico = new Vacinacao(vacina, lerPreco((JTextField) componentes.get(2)));
+                            break;
+                        default: throw new IllegalArgumentException("Selecione um tipo de serviço válido.");
+                    }
+                    for (String especie : especies) servico.setEspeciesPermitidas(especie);
+                    clinica.cadastrarServico(servico);
+                    JOptionPane.showMessageDialog(this, "Serviço cadastrado com sucesso!");
+                    btnLimpar.doClick();
+                } catch (IllegalArgumentException erro) {
+                    JOptionPane.showMessageDialog(this, erro.getMessage());
+                }
             } else if (titulo.equals("Cadastro de Profissionais")) {
                 String nome = ((JTextField) componentes.get(0)).getText().trim();
                 JPanel opcoes = (JPanel) componentes.get(1);
@@ -312,5 +431,40 @@ public class TelaCadastro extends JPanel {
         pagina.add(botoes, BorderLayout.SOUTH);
 
         return pagina;
+    }
+
+    private void atualizarTutores() {
+        Tutor selecionado = (Tutor) cbTutor.getSelectedItem();
+        cbTutor.removeAllItems();
+        for (Tutor tutor : clinica.listarTutores()) {
+            cbTutor.addItem(tutor);
+        }
+        if (selecionado != null) cbTutor.setSelectedItem(selecionado);
+    }
+
+    private void atualizarVacinas() {
+        Vacina selecionada = (Vacina) cbVacina.getSelectedItem();
+        cbVacina.removeAllItems();
+        for (Vacina vacina : clinica.listarVacinas()) cbVacina.addItem(vacina);
+        if (selecionada != null) cbVacina.setSelectedItem(selecionada);
+    }
+
+    private ArrayList<String> especiesSelecionadas(JPanel painel) {
+        ArrayList<String> especies = new ArrayList<>();
+        for (Component componente : painel.getComponents()) {
+            JCheckBox opcao = (JCheckBox) componente;
+            if (opcao.isSelected()) especies.add(opcao.getText());
+        }
+        return especies;
+    }
+
+    private double lerPreco(JTextField campo) {
+        try {
+            double valor = Double.parseDouble(campo.getText().trim().replace(',', '.'));
+            if (!Double.isFinite(valor) || valor < 0) throw new NumberFormatException();
+            return valor;
+        } catch (NumberFormatException erro) {
+            throw new IllegalArgumentException("Informe um preço válido, igual ou maior que zero.");
+        }
     }
 }

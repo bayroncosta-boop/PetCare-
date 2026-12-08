@@ -48,4 +48,7 @@ public class Vacina  implements Serializable {
      public String getNome(){
           return nome;
      }
+     public List<String> getEspeciesPermitidas() {
+          return new ArrayList<>(especiesPermitidas);
+     }
 }

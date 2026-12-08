@@ -2,9 +2,11 @@
 package telas;
 
 import negocio.Clinica;
-// import persistencia.Persistencia;
+import persistencia.Persistencia;
 import java.io.File;
 import java.io.IOException;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -34,13 +36,21 @@ public class TelaPrincipal extends JFrame {
 
     public TelaPrincipal() {
 
-        // Clínica em memória até a integração da persistência.
-        clinica = new Clinica();
+        if (!carregarDados()) {
+            dispose();
+            return;
+        }
 
         setTitle("PetCare - Sistema Veterinário");
         setSize(1200, 750);
         setMinimumSize(new Dimension(950, 600));
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent evento) {
+                if (salvarDados()) dispose();
+            }
+        });
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
@@ -56,8 +66,9 @@ public class TelaPrincipal extends JFrame {
                 pagina("Cadastros", "Gerencie os dados do sistema.", new TelaCadastro(clinica)),
                 "cadastros");
 
+        telaAgenda = new TelaAgenda(clinica);
         conteudo.add(
-                pagina("Agenda", "Organize os horários e compromissos.", new TelaAgenda()),
+                pagina("Agenda", "Organize os horários e compromissos.", telaAgenda),
                 "agenda");
 
         telaAtendimento = new TelaAtendimento(clinica);
@@ -165,6 +176,7 @@ public class TelaPrincipal extends JFrame {
     private void abrirTela(String tela, JButton botao) {
 
         if (tela.equals("inicio")) atualizarResumo();
+        if (tela.equals("agenda")) telaAgenda.atualizar();
         if (tela.equals("atendimentos")) telaAtendimento.atualizar();
         if (tela.equals("historico")) telaHistorico.atualizar();
         if (tela.equals("relatorios")) telaRelatorio.atualizar();
@@ -412,65 +424,57 @@ public class TelaPrincipal extends JFrame {
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
-            new TelaPrincipal().setVisible(true);
+            TelaPrincipal janela = new TelaPrincipal();
+            if (janela.clinica != null) janela.setVisible(true);
         });
     }
 
     // CLÍNICA COMPARTILHADA
     private Clinica clinica;
     private TelaAtendimento telaAtendimento;
+    private TelaAgenda telaAgenda;
     private TelaHistorico telaHistorico;
     private TelaRelatorio telaRelatorio;
 
     // RESPONSÁVEL POR SALVAR E CARREGAR
-    // private Persistencia persistencia = new Persistencia();
+    private Persistencia persistencia = new Persistencia();
 
     // LOCAL ONDE OS DADOS SERÃO SALVOS
     private String caminhoDados = "dados.dat";
 
     // CARREGAR DADOS AO ABRIR O SISTEMA
-    private void carregarDados() {
+    private boolean carregarDados() {
 
         File arquivo = new File(caminhoDados);
 
-        if (arquivo.exists()) {
-
-            try {
-                // clinica = persistencia.carregar(caminhoDados);
-
-                System.out.println("Dados carregados com sucesso.");
-
-            } catch (Exception erro) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Não foi possível carregar os dados: " + erro.getMessage());
-
-                clinica = new Clinica();
-            }
-
-        } else {
-
+        if (!arquivo.exists()) {
             clinica = new Clinica();
-
-            System.out.println("Novo cadastro da clínica iniciado.");
+            return true;
+        }
+        try {
+            clinica = persistencia.carregar(caminhoDados);
+            if (clinica == null) throw new IOException("Arquivo sem dados de clínica.");
+            return true;
+        } catch (IOException | ClassNotFoundException | ClassCastException erro) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível carregar os dados. O arquivo existente foi preservado.\n"
+                            + "Verifique o arquivo dados.dat e tente novamente.",
+                    "Erro ao carregar", JOptionPane.ERROR_MESSAGE);
+            clinica = null;
+            return false;
         }
     }
 
     // SALVAR DADOS
-    public void salvarDados() {
-
-        // try {
-
-            // persistencia.salvar(clinica, caminhoDados);
-
-            System.out.println("Dados salvos com sucesso.");
-
-        // } catch (IOException erro) {
-
-            // JOptionPane.showMessageDialog(
-                    // this,
-                    // "Erro ao salvar os dados: " + erro.getMessage());
-        // }
+    public boolean salvarDados() {
+        try {
+            persistencia.salvar(clinica, caminhoDados);
+            return true;
+        } catch (IOException erro) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível salvar os dados. A aplicação permanecerá aberta para você tentar novamente.",
+                    "Erro ao salvar", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
     }
 }

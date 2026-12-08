@@ -110,8 +110,8 @@ public class Clinica implements Serializable {
           return total;
      }
 
-     public void agendar(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim){
-          criarAgendamento(animal, profissional, servico, sala, inicio, fim, null);
+     public Atendimento agendar(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim){
+          return criarAgendamento(animal, profissional, servico, sala, inicio, fim, null);
      }
 
      private Atendimento criarAgendamento(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim, Atendimento origem) {

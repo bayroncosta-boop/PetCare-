@@ -142,15 +142,18 @@ public class TelaAtendimento extends JPanel {
         dias.setText(atendimento != null && atendimento.getDiasInternacao() > 0 ? String.valueOf(atendimento.getDiasInternacao()) : "");
         horas.setText(atendimento != null && atendimento.getHorasCirurgia() > 0 ? String.valueOf(atendimento.getHorasCirurgia()) : "");
         materiais.setText(atendimento != null && atendimento.getServico() instanceof Cirurgia ? String.valueOf(atendimento.getCustoMateriais()) : "");
+        boolean realizado = atendimento != null && Atendimento.REALIZADO.equals(atendimento.getStatus());
+        Pagamento pagamento = realizado ? atendimento.getPagamento() : null;
+        boolean pendente = realizado && (pagamento == null || !pagamento.estaQuitado());
+        valorPago.setEnabled(pendente);
+        parcelas.setEnabled(pendente && pagamento == null);
+        forma.setEnabled(pendente && pagamento == null);
         if (atendimento == null || !Atendimento.REALIZADO.equals(atendimento.getStatus())) {
             detalhesPagamento.setText("Selecione um atendimento realizado.");
         } else {
-            Pagamento pagamento = atendimento.getPagamento();
             double saldo = pagamento == null ? atendimento.getValorFinal() : pagamento.calcularSaldoDevedor();
             detalhesPagamento.setText(String.format("Valor: R$ %.2f | Saldo: R$ %.2f%s",
                     atendimento.getValorFinal(), saldo, pagamento == null ? " | Pagamento não registrado" : " | Forma: " + pagamento.getFormaPagamento() + " | Parcelas: " + pagamento.getQuantidadeParcelas()));
-            parcelas.setEnabled(pagamento == null);
-            forma.setEnabled(pagamento == null);
         }
     }
 
