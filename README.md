@@ -1,35 +1,51 @@
-# PetCare-
+# PetCare
 
-Projeto em Java de uma clínica veterinária-POO
+Sistema desktop em Java para auxiliar a organização de uma clínica veterinária
 
+## Funcionalidades
 
-# **O que deve permitir**
+- Cadastro de tutores, animais, profissionais, serviços e vacinas.
+- Agendamento e cancelamento de atendimentos, com verificação de disponibilidade e compatibilidade.
+- Registro de atendimentos, valores e pagamentos.
+- Consulta de histórico, vacinas vencidas ou a vencer e faturamento.
+- Armazenamento dos dados em arquivo entre execuções.
 
-- Cadastrar, consultar e remover tutores (`Clinica`).
-- Cadastrar e consultar animais associados aos tutores (`Clinica`).
-- Cadastrar profissionais e suas habilitações (`Clinica`).
-- Cadastrar serviços e vacinas (`Clinica`).
-- Agendar e cancelar atendimentos (`Clinica`).
-- Verificar a disponibilidade dos profissionais e das salas (`Clinica`).
-- Verificar a compatibilidade entre animais, serviços e profissionais (`Clinica`).
-- Realizar atendimentos e registrar observações e procedimentos (`Atendimento`).
-- Calcular o valor dos atendimentos conforme o serviço (`Servico` e subclasses).
-- Registrar pagamentos à vista ou parcelados (`Atendimento` e `Pagamento`).
-- Validar o valor mínimo para parcelamento (`Pagamento`).
-- Validar os valores dos pagamentos (`Pagamento`).
-- Agendar retornos quando necessário (`Clinica`).
-- Registrar vacinas aplicadas nos animais (`Clinica` e `RegistroVacinal`).
-- Consultar o histórico de atendimentos e vacinação (`Clinica`).
-- Listar animais com vacinas vencidas ou a vencer (`Clinica`).
-- Considerar a validade das vacinas conforme a vacina e a espécie (`Vacina`).
-- Verificar débitos e animais associados antes de remover um tutor (`Clinica`).
-- Emitir relatórios de faturamento por período e tipo de serviço (`Clinica`).
-- Validar dados inválidos, como peso, idade e valores negativos.
-- Salvar e recuperar os dados entre execuções do sistema (`Persistencia`).
-- Tratar exceções com mensagens claras para o usuário.
-- Disponibilizar interface gráfica com telas de cadastro, agenda, atendimento, histórico e relatórios (`visao`).
+## Integrantes
 
-# diagrama UML
-https://excalidraw.com/#json=Du8o7fvEsN05H7xE-2S42,1_LWBOG1JvMgYJW6VXEUUA
+- [euandr](https://github.com/euandr)
+- [bayrondacostasilva-maker](https://github.com/bayrondacostasilva-maker)
+- [davi-play07](https://github.com/davi-play07)
+- [dennys](https://github.com/dennys)
 
+## Requisitos
 
+- JDK 11 ou superior, com os comandos `java` e `javac` disponíveis.
+- Git instalado para clonar o repositório.
+- Ambiente gráfico para executar a interface Swing.
+
+## Como executar
+
+No Windows, abra o PowerShell e clone o repositório:
+
+```powershell
+git clone https://github.com/bayroncosta-boop/PetCare-.git
+cd PetCare-
+```
+Em seguida, compile e execute a aplicação a partir da raiz do projeto:
+
+```powershell
+     New-Item -ItemType Directory -Force -Path out
+$arquivos = Get-ChildItem src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac -encoding UTF-8 -d out $arquivos
+java -cp out telas.TelaPrincipal
+```
+
+Execute a aplicação a partir da raiz para que encontre a imagem da tela inicial. Os dados são lidos de `dados.dat` nessa pasta e salvos ao fechar a janela normalmente.
+
+## Diagrama de classes
+
+- [Diagrama em Mermaid](DiagramaDeClasse.md)
+- [Diagrama no Excalidraw](https://excalidraw.com/#json=owi_ytzSD5Suqk_c_wrKq,wMSuQkGQeFlsfHwzgQJQiA)
+
+## Captura de tela
+![alt text](./src/assets/image.png)

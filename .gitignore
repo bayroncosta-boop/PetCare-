@@ -1,1 +1,6 @@
 /testes/
+/out/
+*.class
+.idea/
+.vscode/
+*.iml
