@@ -6,6 +6,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.ArrayList;
 import negocio.Clinica;
+import modelo.Especie;
 
 public class TelaCadastro extends JPanel {
     private Clinica clinica;
@@ -27,13 +28,14 @@ public class TelaCadastro extends JPanel {
         setBackground(Color.WHITE);
 
         // BOTÕES DE NAVEGAÇÃO
-        JPanel menu = new JPanel(new GridLayout(1, 4, 10, 0));
+        JPanel menu = new JPanel(new GridLayout(1, 5, 10, 0));
         menu.setBackground(Color.WHITE);
 
         adicionarBotao(menu, "Tutores", "tutores");
         adicionarBotao(menu, "Animais", "animais");
         adicionarBotao(menu, "Profissionais", "profissionais");
         adicionarBotao(menu, "Serviços", "servicos");
+        adicionarBotao(menu, "Vacinas", "vacinas");
 
         // FORMULÁRIOS
         conteudo.setBackground(fundo);
@@ -41,32 +43,33 @@ public class TelaCadastro extends JPanel {
         conteudo.add(criarFormulario("Cadastro de Tutores",
                 "Cadastre os responsáveis pelos animais.",
                 new String[] {
-                        "Nome completo", "CPF", "Telefone",
-                        "E-mail", "Endereço"
+                        "Nome completo", "Telefone"
                 }), "tutores");
 
         conteudo.add(criarFormulario("Cadastro de Animais",
                 "Registre os animais e seus respectivos tutores.",
                 new String[] {
-                        "Nome do animal", "Espécie", "Raça",
-                        "Sexo", "Data de nascimento", "Peso (kg)",
-                        "Porte", "Tutor"
+                        "Nome do animal", "Espécie", "Porte", "Tutor"
                 }), "animais");
 
         conteudo.add(criarFormulario("Cadastro de Profissionais",
                 "Cadastre os profissionais da clínica.",
                 new String[] {
-                        "Nome completo", "CPF", "Telefone",
-                        "E-mail", "Registro profissional",
-                        "Especialidade"
+                        "Nome completo", "Habilitações"
                 }), "profissionais");
 
         conteudo.add(criarFormulario("Cadastro de Serviços",
-                "Gerencie os serviços oferecidos pela clínica.",
+                "Selecione o tipo, as espécies e os dados necessários ao serviço.",
                 new String[] {
-                        "Nome do serviço", "Descrição",
-                        "Valor base (R$)", "Categoria"
+                        "Tipo de serviço", "Espécies permitidas",
+                        "Preço base (banho ou vacinação)", "Vacina (para vacinação)"
                 }), "servicos");
+
+        conteudo.add(criarFormulario("Cadastro de Vacinas",
+                "Informe a validade da vacina em dias e as espécies permitidas.",
+                new String[] {
+                        "Nome da vacina", "Validade padrão (dias)", "Espécies permitidas"
+                }), "vacinas");
 
         add(menu, BorderLayout.NORTH);
         add(conteudo, BorderLayout.CENTER);
@@ -138,10 +141,15 @@ public class TelaCadastro extends JPanel {
         cabecalho.add(lblDescricao);
 
         // CAMPOS
-        JPanel formulario = new JPanel(new GridLayout(0, 2, 15, 15));
+        JPanel formulario = new JPanel(new GridBagLayout());
         formulario.setBackground(Color.WHITE);
 
         ArrayList<JComponent> componentes = new ArrayList<>();
+        GridBagConstraints posicao = new GridBagConstraints();
+        posicao.fill = GridBagConstraints.HORIZONTAL;
+        posicao.anchor = GridBagConstraints.NORTHWEST;
+        posicao.weightx = 1;
+        posicao.insets = new Insets(0, 0, 15, 15);
 
         for (String campo : campos) {
 
@@ -155,40 +163,53 @@ public class TelaCadastro extends JPanel {
             JComponent entrada;
 
             if (campo.equals("Espécie")) {
-                entrada = new JComboBox<>(new String[] {
-                        "Cachorro", "Gato", "Ave", "Cavalo", "Outro"
-                });
-
-            } else if (campo.equals("Sexo")) {
-                entrada = new JComboBox<>(new String[] {
-                        "Macho", "Fêmea"
-                });
+                entrada = new JComboBox<>(Especie.DISPONIVEIS.toArray(new String[0]));
 
             } else if (campo.equals("Porte")) {
                 entrada = new JComboBox<>(new String[] {
                         "Pequeno", "Médio", "Grande"
                 });
 
-            } else if (campo.equals("Categoria")) {
+            } else if (campo.equals("Tipo de serviço")) {
                 entrada = new JComboBox<>(new String[] {
                         "Consulta", "Vacinação", "Banho e Tosa",
-                        "Cirurgia", "Internação", "Outro"
+                        "Cirurgia", "Internação"
                 });
 
-            } else if (campo.equals("Tutor")) {
+            } else if (campo.equals("Tutor") || campo.equals("Vacina (para vacinação)")) {
                 entrada = new JComboBox<>();
+
+            } else if (campo.equals("Habilitações")) {
+                JPanel habilitacoes = new JPanel(new GridLayout(0, 1));
+                habilitacoes.setBackground(Color.WHITE);
+                for (String nome : new String[] { "Consulta", "Vacinação", "Banho e Tosa", "Cirurgia", "Internação" }) {
+                    habilitacoes.add(new JCheckBox(nome));
+                }
+                entrada = habilitacoes;
+
+            } else if (campo.equals("Espécies permitidas")) {
+                JPanel especies = new JPanel(new GridLayout(0, 1));
+                especies.setBackground(Color.WHITE);
+                for (String especie : Especie.DISPONIVEIS) {
+                    especies.add(new JCheckBox(especie));
+                }
+                entrada = especies;
 
             } else {
                 entrada = new JTextField();
             }
 
             entrada.setFont(new Font("Arial", Font.PLAIN, 13));
-            entrada.setPreferredSize(new Dimension(200, 35));
+            if (!(entrada instanceof JPanel)) {
+                entrada.setPreferredSize(new Dimension(200, entrada instanceof JList ? 90 : 35));
+            }
 
             grupo.add(label, BorderLayout.NORTH);
             grupo.add(entrada, BorderLayout.CENTER);
 
-            formulario.add(grupo);
+            posicao.gridx = componentes.size() % 2;
+            posicao.gridy = componentes.size() / 2;
+            formulario.add(grupo, posicao);
             componentes.add(entrada);
         }
 
@@ -209,6 +230,12 @@ public class TelaCadastro extends JPanel {
                     if (combo.getItemCount() > 0) {
                         combo.setSelectedIndex(0);
                     }
+                } else if (campo instanceof JList) {
+                    ((JList<?>) campo).clearSelection();
+                } else if (campo instanceof JPanel) {
+                    for (Component opcao : ((JPanel) campo).getComponents()) {
+                        if (opcao instanceof JCheckBox) ((JCheckBox) opcao).setSelected(false);
+                    }
                 }
             }
         });
@@ -219,7 +246,7 @@ public class TelaCadastro extends JPanel {
             if (titulo.equals("Cadastro de Tutores")) {
 
                 String nome = ((JTextField) componentes.get(0)).getText().trim();
-                String telefone = ((JTextField) componentes.get(2)).getText().trim();
+                String telefone = ((JTextField) componentes.get(1)).getText().trim();
 
                 if (nome.isEmpty() || telefone.isEmpty()) {
                     JOptionPane.showMessageDialog(this,
@@ -243,6 +270,21 @@ public class TelaCadastro extends JPanel {
                     JOptionPane.showMessageDialog(this,
                             "Erro ao cadastrar tutor: " + erro.getMessage());
                 }
+            } else if (titulo.equals("Cadastro de Profissionais")) {
+                String nome = ((JTextField) componentes.get(0)).getText().trim();
+                JPanel opcoes = (JPanel) componentes.get(1);
+                String[] codigos = { "CONSULTA", "VACINACAO", "BANHO_E_TOSA", "CIRURGIA", "INTERNACAO" };
+                ArrayList<String> habilitacoes = new ArrayList<>();
+                for (int i = 0; i < codigos.length; i++) {
+                    if (((JCheckBox) opcoes.getComponent(i)).isSelected()) habilitacoes.add(codigos[i]);
+                }
+                if (nome.isEmpty() || habilitacoes.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Informe o nome e selecione ao menos uma habilitação.");
+                    return;
+                }
+                clinica.cadastrarProfissional(nome, habilitacoes);
+                JOptionPane.showMessageDialog(this, "Profissional cadastrado com sucesso!");
+                btnLimpar.doClick();
             }
         });
 
@@ -263,7 +305,10 @@ public class TelaCadastro extends JPanel {
 
         // ORGANIZAÇÃO
         pagina.add(cabecalho, BorderLayout.NORTH);
-        pagina.add(formulario, BorderLayout.CENTER);
+        JPanel areaFormulario = new JPanel(new BorderLayout());
+        areaFormulario.setBackground(Color.WHITE);
+        areaFormulario.add(formulario, BorderLayout.NORTH);
+        pagina.add(areaFormulario, BorderLayout.CENTER);
         pagina.add(botoes, BorderLayout.SOUTH);
 
         return pagina;

@@ -17,6 +17,7 @@ public class Animal  implements Serializable{
      private Tutor tutor;
 
      public Animal(String nome, String especie, String porte, Tutor tutor) {
+          especie = Especie.validar(especie);
           this.id = proximoId++;
           this.nome = nome;
           this.especie = especie;

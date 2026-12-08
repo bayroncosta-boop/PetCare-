@@ -4,6 +4,10 @@ package telas;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 public class TelaAgenda extends JPanel {
 
@@ -17,17 +21,21 @@ public class TelaAgenda extends JPanel {
     private JComboBox<String> cbProfissional = new JComboBox<>();
     private JComboBox<String> cbServico = new JComboBox<>();
 
-    private JComboBox<String> cbStatus = new JComboBox<>(
-        new String[]{"Agendado", "Confirmado", "Concluído", "Cancelado"}
-    );
-
     private JTextField txtData = new JTextField();
     private JTextField txtHora = new JTextField();
+    private JTextField txtDataFim = new JTextField();
+    private JTextField txtHoraFim = new JTextField();
+    private JTextField txtSala = new JTextField();
 
     // TABELA
     private DefaultTableModel modelo = new DefaultTableModel(
-        new String[]{"Data", "Hora", "Animal", "Profissional", "Serviço", "Status"}, 0
-    );
+        new String[]{"Início", "Fim", "Sala", "Animal", "Profissional", "Serviço", "Status"}, 0
+    ) {
+        @Override
+        public boolean isCellEditable(int linha, int coluna) {
+            return false;
+        }
+    };
 
     private JTable tabela = new JTable(modelo);
 
@@ -37,7 +45,7 @@ public class TelaAgenda extends JPanel {
         setBackground(Color.WHITE);
 
         // FORMULÁRIO
-        JPanel form = new JPanel(new GridLayout(6, 2, 15, 12));
+        JPanel form = new JPanel(new GridLayout(4, 4, 15, 12));
         form.setBackground(fundo);
         form.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -50,14 +58,20 @@ public class TelaAgenda extends JPanel {
         form.add(new JLabel("Serviço"));
         form.add(cbServico);
 
-        form.add(new JLabel("Data (dd/mm/aaaa)"));
+        form.add(new JLabel("Sala"));
+        form.add(txtSala);
+
+        form.add(new JLabel("Data de início (dd/mm/aaaa)"));
         form.add(txtData);
 
-        form.add(new JLabel("Horário (hh:mm)"));
+        form.add(new JLabel("Horário de início (hh:mm)"));
         form.add(txtHora);
 
-        form.add(new JLabel("Status"));
-        form.add(cbStatus);
+        form.add(new JLabel("Data de término (dd/mm/aaaa)"));
+        form.add(txtDataFim);
+
+        form.add(new JLabel("Horário de término (hh:mm)"));
+        form.add(txtHoraFim);
 
         // BOTÕES DO FORMULÁRIO
         JButton btnLimpar = new JButton("Limpar");
@@ -109,29 +123,17 @@ public class TelaAgenda extends JPanel {
         tabela.getTableHeader().setPreferredSize(new Dimension(0, 38));
 
         // BOTÕES DA TABELA
-        JButton btnConfirmar = new JButton("Confirmar");
         JButton btnCancelar = new JButton("Cancelar");
-        JButton btnRemover = new JButton("Remover");
 
-        btnConfirmar.addActionListener(e -> mudarStatus("Confirmado"));
         btnCancelar.addActionListener(e -> mudarStatus("Cancelado"));
-        btnRemover.addActionListener(e -> remover());
-
-        btnConfirmar.setBackground(laranja);
-        btnConfirmar.setForeground(Color.WHITE);
 
         btnCancelar.setBackground(fundo);
         btnCancelar.setForeground(texto);
 
-        btnRemover.setBackground(fundo);
-        btnRemover.setForeground(texto);
-
         JPanel botoesTabela = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         botoesTabela.setBackground(Color.WHITE);
 
-        botoesTabela.add(btnConfirmar);
         botoesTabela.add(btnCancelar);
-        botoesTabela.add(btnRemover);
 
         // ORGANIZAÇÃO FINAL
         JPanel painelTabela = new JPanel(new BorderLayout(0, 10));
@@ -154,24 +156,38 @@ public class TelaAgenda extends JPanel {
 
         String data = txtData.getText().trim();
         String hora = txtHora.getText().trim();
+        String dataFim = txtDataFim.getText().trim();
+        String horaFim = txtHoraFim.getText().trim();
+        String sala = txtSala.getText().trim();
 
-        if (!data.matches("\\d{2}/\\d{2}/\\d{4}")) {
-            JOptionPane.showMessageDialog(this, "Data inválida. Use dd/mm/aaaa.");
+        if (cbAnimal.getSelectedItem() == null || cbProfissional.getSelectedItem() == null
+                || cbServico.getSelectedItem() == null || sala.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Selecione animal, profissional e serviço e informe a sala.");
             return;
         }
 
-        if (!hora.matches("([01]\\d|2[0-3]):[0-5]\\d")) {
-            JOptionPane.showMessageDialog(this, "Horário inválido. Use hh:mm.");
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")
+                .withResolverStyle(ResolverStyle.STRICT);
+        try {
+            LocalDateTime inicio = LocalDateTime.parse(data + " " + hora, formato);
+            LocalDateTime fim = LocalDateTime.parse(dataFim + " " + horaFim, formato);
+            if (!fim.isAfter(inicio)) {
+                JOptionPane.showMessageDialog(this, "O término deve ser depois do início.");
+                return;
+            }
+        } catch (DateTimeParseException erro) {
+            JOptionPane.showMessageDialog(this, "Informe datas válidas (dd/mm/aaaa) e horários válidos (hh:mm).");
             return;
         }
 
         modelo.addRow(new Object[]{
-            data,
-            hora,
+            data + " " + hora,
+            dataFim + " " + horaFim,
+            sala,
             cbAnimal.getSelectedItem(),
             cbProfissional.getSelectedItem(),
             cbServico.getSelectedItem(),
-            cbStatus.getSelectedItem()
+            "Agendado"
         });
 
         limpar();
@@ -187,20 +203,7 @@ public class TelaAgenda extends JPanel {
             return;
         }
 
-        modelo.setValueAt(status, linha, 5);
-    }
-
-    // REMOVER
-    private void remover() {
-
-        int linha = tabela.getSelectedRow();
-
-        if (linha < 0) {
-            JOptionPane.showMessageDialog(this, "Selecione um agendamento.");
-            return;
-        }
-
-        modelo.removeRow(linha);
+        modelo.setValueAt(status, linha, 6);
     }
 
     // LIMPAR CAMPOS
@@ -208,6 +211,8 @@ public class TelaAgenda extends JPanel {
 
         txtData.setText("");
         txtHora.setText("");
-        cbStatus.setSelectedIndex(0);
+        txtDataFim.setText("");
+        txtHoraFim.setText("");
+        txtSala.setText("");
     }
 }

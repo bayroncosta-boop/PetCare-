@@ -1,198 +1,123 @@
-
 package telas;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.time.format.DateTimeFormatter;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableRowSorter;
-import javax.swing.RowFilter;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.util.regex.Pattern;
+import modelo.Animal;
+import modelo.Atendimento;
+import modelo.RegistroVacinal;
+import negocio.Clinica;
 
 public class TelaHistorico extends JPanel {
+    private final Clinica clinica;
+    private final JComboBox<Animal> animais = new JComboBox<>();
+    private final DefaultTableModel atendimentos = criarModelo(
+            "Data e hora", "Serviço", "Profissional", "Observações", "Valor (R$)");
+    private final DefaultTableModel vacinas = criarModelo(
+            "Vacina", "Data de aplicação", "Data de vencimento", "Situação");
+    private final JTable tabelaAtendimentos = new JTable(atendimentos);
+    private final DateTimeFormatter data = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private final DateTimeFormatter dataHora = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    // CORES
-    private Color laranja = new Color(238, 137, 55);
-    private Color fundo = new Color(249, 247, 243);
-    private Color texto = new Color(55, 55, 55);
-
-    // BUSCA
-    private JTextField txtBusca = new JTextField(20);
-
-    // TABELA
-    private DefaultTableModel modelo = new DefaultTableModel(
-        new String[]{"Data", "Animal", "Profissional", "Tipo",
-            "Diagnóstico", "Valor (R$)"}, 0) {
-
-        @Override
-        public boolean isCellEditable(int linha, int coluna) {
-            return false;
-        }
-    };
-
-    private JTable tabela = new JTable(modelo);
-
-    private TableRowSorter<DefaultTableModel> filtro =
-        new TableRowSorter<>(modelo);
-
-    public TelaHistorico() {
-
-        setLayout(new BorderLayout(15, 20));
+    public TelaHistorico(Clinica clinica) {
+        this.clinica = clinica;
+        setLayout(new BorderLayout(10, 15));
         setBackground(Color.WHITE);
 
-        // CABEÇALHO DA BUSCA
-        JPanel busca = new JPanel(new BorderLayout(10, 10));
+        animais.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
+                    boolean selecionado, boolean foco) {
+                super.getListCellRendererComponent(lista, valor, indice, selecionado, foco);
+                if (valor instanceof Animal) {
+                    Animal animal = (Animal) valor;
+                    setText(animal.getNome() + " — " + animal.getEspecie()
+                            + " | Tutor: " + animal.getTutor().getNome() + " | ID: " + animal.getId());
+                }
+                return this;
+            }
+        });
+        animais.addActionListener(e -> consultar());
+        JButton atualizar = new JButton("Atualizar");
+        atualizar.addActionListener(e -> atualizar());
+        JPanel busca = new JPanel(new FlowLayout(FlowLayout.LEFT));
         busca.setBackground(Color.WHITE);
+        busca.add(new JLabel("Animal:"));
+        busca.add(animais);
+        busca.add(atualizar);
 
-        JLabel titulo = new JLabel("Pesquisar atendimentos");
-        titulo.setFont(new Font("Arial", Font.BOLD, 17));
-        titulo.setForeground(texto);
+        tabelaAtendimentos.setRowHeight(30);
+        JTable tabelaVacinas = new JTable(vacinas);
+        tabelaVacinas.setRowHeight(30);
+        JButton detalhes = new JButton("Ver observações");
+        detalhes.addActionListener(e -> mostrarObservacoes());
+        JPanel painelAtendimentos = new JPanel(new BorderLayout(0, 8));
+        painelAtendimentos.add(new JScrollPane(tabelaAtendimentos), BorderLayout.CENTER);
+        painelAtendimentos.add(detalhes, BorderLayout.SOUTH);
 
-        JLabel descricao = new JLabel(
-            "Busque registros por animal, tipo ou diagnóstico."
-        );
-        descricao.setForeground(Color.GRAY);
-
-        JPanel informacao = new JPanel();
-        informacao.setLayout(new BoxLayout(informacao, BoxLayout.Y_AXIS));
-        informacao.setBackground(Color.WHITE);
-
-        informacao.add(titulo);
-        informacao.add(Box.createVerticalStrut(5));
-        informacao.add(descricao);
-
-        JButton btnBuscar = new JButton("Buscar");
-        JButton btnLimpar = new JButton("Limpar");
-
-        btnBuscar.addActionListener(e -> buscar());
-
-        btnLimpar.addActionListener(e -> {
-            txtBusca.setText("");
-            buscar();
-        });
-
-        btnBuscar.setBackground(laranja);
-        btnBuscar.setForeground(Color.WHITE);
-
-        btnLimpar.setBackground(fundo);
-        btnLimpar.setForeground(texto);
-
-        btnBuscar.setFocusPainted(false);
-        btnLimpar.setFocusPainted(false);
-
-        JPanel campoBusca = new JPanel(new BorderLayout(10, 0));
-        campoBusca.setBackground(Color.WHITE);
-
-        txtBusca.setPreferredSize(new Dimension(200, 35));
-
-        campoBusca.add(txtBusca, BorderLayout.CENTER);
-        campoBusca.add(btnBuscar, BorderLayout.EAST);
-        campoBusca.add(btnLimpar, BorderLayout.WEST);
-
-        busca.add(informacao, BorderLayout.NORTH);
-        busca.add(campoBusca, BorderLayout.CENTER);
-
-        // TABELA
-        tabela.setRowSorter(filtro);
-
-        tabela.setRowHeight(35);
-        tabela.setFont(new Font("Arial", Font.PLAIN, 13));
-        tabela.setForeground(texto);
-        tabela.setSelectionBackground(new Color(255, 239, 222));
-        tabela.setSelectionForeground(texto);
-        tabela.setGridColor(new Color(235, 230, 222));
-        tabela.setShowVerticalLines(false);
-
-        tabela.getTableHeader().setBackground(fundo);
-        tabela.getTableHeader().setForeground(texto);
-        tabela.getTableHeader().setFont(
-            new Font("Arial", Font.BOLD, 13)
-        );
-        tabela.getTableHeader().setPreferredSize(
-            new Dimension(0, 38)
-        );
-
-        // BOTÃO DETALHES
-        JButton btnDetalhes = new JButton("Ver detalhes");
-
-        btnDetalhes.setBackground(laranja);
-        btnDetalhes.setForeground(Color.WHITE);
-        btnDetalhes.setFocusPainted(false);
-
-        btnDetalhes.addActionListener(e -> verDetalhes());
-
-        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        botoes.setBackground(Color.WHITE);
-        botoes.add(btnDetalhes);
-
-        // TABELA COMPLETA
-        JPanel painelTabela = new JPanel(new BorderLayout(0, 10));
-        painelTabela.setBackground(Color.WHITE);
-
-        JLabel tituloTabela = new JLabel("Registros de atendimentos");
-        tituloTabela.setFont(new Font("Arial", Font.BOLD, 17));
-        tituloTabela.setForeground(texto);
-
-        painelTabela.add(tituloTabela, BorderLayout.NORTH);
-        painelTabela.add(new JScrollPane(tabela), BorderLayout.CENTER);
-        painelTabela.add(botoes, BorderLayout.SOUTH);
-
-        // ORGANIZAÇÃO FINAL
+        JTabbedPane abas = new JTabbedPane();
+        abas.addTab("Atendimentos realizados", painelAtendimentos);
+        abas.addTab("Vacinas aplicadas", new JScrollPane(tabelaVacinas));
         add(busca, BorderLayout.NORTH);
-        add(painelTabela, BorderLayout.CENTER);
+        add(abas, BorderLayout.CENTER);
+        atualizar();
     }
 
-    // ADICIONAR REGISTRO
-    public void adicionarRegistro(
-        String data,
-        String animal,
-        String profissional,
-        String tipo,
-        String diagnostico,
-        String valor
-    ) {
-
-        modelo.addRow(new Object[]{
-            data, animal, profissional, tipo, diagnostico, valor
-        });
+    private static DefaultTableModel criarModelo(String... colunas) {
+        return new DefaultTableModel(colunas, 0) {
+            @Override
+            public boolean isCellEditable(int linha, int coluna) {
+                return false;
+            }
+        };
     }
 
-    // BUSCAR
-    private void buscar() {
+    public void atualizar() {
+        Animal selecionado = (Animal) animais.getSelectedItem();
+        animais.removeAllItems();
+        for (Animal animal : clinica.listarAnimais()) {
+            animais.addItem(animal);
+        }
+        if (selecionado != null) animais.setSelectedItem(selecionado);
+        consultar();
+    }
 
-        String texto = txtBusca.getText().trim();
+    private void consultar() {
+        atendimentos.setRowCount(0);
+        vacinas.setRowCount(0);
+        Animal animal = (Animal) animais.getSelectedItem();
+        if (animal == null) return;
 
-        if (texto.isEmpty()) {
-            filtro.setRowFilter(null);
-        } else {
-            filtro.setRowFilter(
-                RowFilter.regexFilter(
-                    "(?i)" + Pattern.quote(texto)
-                )
-            );
+        for (Atendimento atendimento : clinica.consultarHistorico(animal)) {
+            atendimentos.addRow(new Object[] {
+                    atendimento.getInicio().format(dataHora), atendimento.getServico().getNome(),
+                    atendimento.getProfissional().getNome(), atendimento.getDescricaoAtendimento(),
+                    String.format("%.2f", atendimento.getValorFinal())
+            });
+        }
+        for (RegistroVacinal registro : clinica.consultarHistoricoVacinal(animal)) {
+            vacinas.addRow(new Object[] {
+                    registro.getVacina().getNome(), registro.getDataAplicacao().format(data),
+                    registro.getDataVencimento().format(data), registro.estaVencida() ? "Vencida" : "Dentro da validade"
+            });
         }
     }
 
-    // VER DETALHES
-    private void verDetalhes() {
-
-        int linha = tabela.getSelectedRow();
-
+    private void mostrarObservacoes() {
+        int linha = tabelaAtendimentos.getSelectedRow();
         if (linha < 0) {
-            JOptionPane.showMessageDialog(this, "Selecione um registro.");
+            JOptionPane.showMessageDialog(this, "Selecione um atendimento.");
             return;
         }
-
-        linha = tabela.convertRowIndexToModel(linha);
-
-        String detalhes = "";
-
-        for (int i = 0; i < modelo.getColumnCount(); i++) {
-
-            detalhes += modelo.getColumnName(i) + ": "
-                + modelo.getValueAt(linha, i) + "\n";
-        }
-
-        JOptionPane.showMessageDialog(this, detalhes);
+        String observacoes = (String) atendimentos.getValueAt(tabelaAtendimentos.convertRowIndexToModel(linha), 3);
+        JTextArea texto = new JTextArea(observacoes.isBlank() ? "Nenhuma observação registrada." : observacoes, 8, 40);
+        texto.setEditable(false);
+        texto.setLineWrap(true);
+        texto.setWrapStyleWord(true);
+        JOptionPane.showMessageDialog(this, new JScrollPane(texto), "Observações", JOptionPane.INFORMATION_MESSAGE);
     }
 }

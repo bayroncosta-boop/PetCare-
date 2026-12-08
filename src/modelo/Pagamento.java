@@ -53,6 +53,12 @@ public class Pagamento  implements Serializable{
      public boolean estaQuitado() {
           return valorPago >= valorTotal;
      }
+     public String getFormaPagamento() {
+          return formaPagamento;
+     }
+     public int getQuantidadeParcelas() {
+          return quantidadeParcelas;
+     }
      public void registrarPagamento(double valor) {
           if (!Double.isFinite(valor) || valor <= 0) {
                throw new IllegalArgumentException("Valor inválido.");

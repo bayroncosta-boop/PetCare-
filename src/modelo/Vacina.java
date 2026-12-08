@@ -3,6 +3,8 @@ package modelo;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.Locale;
 
 import java.io.Serializable;
 public class Vacina  implements Serializable {
@@ -16,7 +18,10 @@ public class Vacina  implements Serializable {
      public Vacina(String nome, int validadeVacina, List<String> especiesPermitidas) {
           this.nome = nome;
           this.validadeVacina = validadeVacina;
-          this.especiesPermitidas = especiesPermitidas;
+          this.especiesPermitidas = new ArrayList<>();
+          for (String especie : especiesPermitidas) {
+               this.especiesPermitidas.add(Especie.validar(especie));
+          }
      }
 
      public boolean verificarCompatibilidade(Animal animal) {
@@ -31,13 +36,14 @@ public class Vacina  implements Serializable {
           return validadeVacina;
      }
      public void setValidadeParaEspecie(String especie, int dias) {
-          if (especie == null || dias <= 0) {
+          especie = Especie.validar(especie);
+          if (dias <= 0) {
                throw new IllegalArgumentException("Espécie ou validade inválida para a vacina.");
           }
-          validadePorEspecie.put(especie.toLowerCase(), dias);
+          validadePorEspecie.put(especie.toLowerCase(Locale.ROOT), dias);
      }
      public int getValidadeParaEspecie(String especie) {
-          return validadePorEspecie.getOrDefault(especie.toLowerCase(), validadeVacina);
+          return validadePorEspecie.getOrDefault(Especie.validar(especie).toLowerCase(Locale.ROOT), validadeVacina);
      }
      public String getNome(){
           return nome;

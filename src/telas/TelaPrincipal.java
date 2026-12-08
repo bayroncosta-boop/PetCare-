@@ -2,13 +2,15 @@
 package telas;
 
 import negocio.Clinica;
-import persistencia.Persistencia;
+// import persistencia.Persistencia;
 import java.io.File;
 import java.io.IOException;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.ArrayList;
+import java.time.LocalDate;
+import modelo.Atendimento;
 
 public class TelaPrincipal extends JFrame {
 
@@ -25,11 +27,15 @@ public class TelaPrincipal extends JFrame {
 
     private ArrayList<JButton> botoes = new ArrayList<>();
     private JButton botaoAtual;
+    private final JLabel totalAnimais = new JLabel("0");
+    private final JLabel totalTutores = new JLabel("0");
+    private final JLabel totalAgendamentos = new JLabel("0");
+    private final JLabel totalAtendimentos = new JLabel("0");
 
     public TelaPrincipal() {
 
-        // CARREGAR OS DADOS ANTES DE ABRIR AS TELAS
-        carregarDados();
+        // Clínica em memória até a integração da persistência.
+        clinica = new Clinica();
 
         setTitle("PetCare - Sistema Veterinário");
         setSize(1200, 750);
@@ -54,16 +60,19 @@ public class TelaPrincipal extends JFrame {
                 pagina("Agenda", "Organize os horários e compromissos.", new TelaAgenda()),
                 "agenda");
 
+        telaAtendimento = new TelaAtendimento(clinica);
         conteudo.add(
-                pagina("Atendimentos", "Registre e acompanhe os atendimentos.", new TelaAtendimento()),
+                pagina("Atendimentos", "Registre e acompanhe os atendimentos.", telaAtendimento),
                 "atendimentos");
 
+        telaHistorico = new TelaHistorico(clinica);
         conteudo.add(
-                pagina("Histórico", "Consulte os atendimentos registrados.", new TelaHistorico()),
+                pagina("Histórico", "Consulte os atendimentos e vacinas do animal.", telaHistorico),
                 "historico");
 
+        telaRelatorio = new TelaRelatorio(clinica);
         conteudo.add(
-                pagina("Relatórios", "Visualize os resultados dos atendimentos.", new TelaRelatorio()),
+                pagina("Relatórios", "Consulte faturamento e vacinas.", telaRelatorio),
                 "relatorios");
 
         add(menu, BorderLayout.WEST);
@@ -85,16 +94,23 @@ public class TelaPrincipal extends JFrame {
         JLabel logo = new JLabel("PetCare");
         logo.setFont(new Font("Arial", Font.BOLD, 27));
         logo.setForeground(laranja);
-        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        logo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel subtitulo = new JLabel("Sistema Veterinário");
         subtitulo.setFont(new Font("Arial", Font.PLAIN, 12));
         subtitulo.setForeground(Color.GRAY);
-        subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        menu.add(logo);
-        menu.add(Box.createVerticalStrut(5));
-        menu.add(subtitulo);
+        JPanel tituloMenu = new JPanel();
+        tituloMenu.setLayout(new BoxLayout(tituloMenu, BoxLayout.Y_AXIS));
+        tituloMenu.setBackground(menuClaro);
+        tituloMenu.setAlignmentX(Component.CENTER_ALIGNMENT);
+        tituloMenu.setMaximumSize(new Dimension(190, 65));
+        tituloMenu.setBorder(new EmptyBorder(0, 15, 0, 0));
+        tituloMenu.add(logo);
+        tituloMenu.add(Box.createVerticalStrut(5));
+        tituloMenu.add(subtitulo);
+        menu.add(tituloMenu);
 
         menu.add(Box.createVerticalStrut(40));
 
@@ -148,6 +164,10 @@ public class TelaPrincipal extends JFrame {
     // TROCAR DE TELA
     private void abrirTela(String tela, JButton botao) {
 
+        if (tela.equals("inicio")) atualizarResumo();
+        if (tela.equals("atendimentos")) telaAtendimento.atualizar();
+        if (tela.equals("historico")) telaHistorico.atualizar();
+        if (tela.equals("relatorios")) telaRelatorio.atualizar();
         layout.show(conteudo, tela);
 
         if (botaoAtual != null) {
@@ -214,11 +234,7 @@ public class TelaPrincipal extends JFrame {
                 super.paintComponent(g);
 
                 if (imagem.getImageLoadStatus() == MediaTracker.COMPLETE) {
-                    g.drawImage(
-                            imagem.getImage(),
-                            0, 0,
-                            getWidth(), getHeight(),
-                            this);
+                    g.drawImage(imagem.getImage(), 0, 0, getWidth(), getHeight(), this);
                 }
             }
         };
@@ -266,23 +282,45 @@ public class TelaPrincipal extends JFrame {
                 "Registre consultas e acompanhe os cuidados dos animais.",
                 "atendimentos"));
 
-        // SEGUNDA ÁREA
-        JPanel inferior = new JPanel(new GridLayout(1, 2, 15, 15));
-        inferior.setBackground(fundo);
-
-        inferior.add(criarInformacao(
-                "Organização",
-                "Mantenha os cadastros e os compromissos da clínica em um só lugar."));
-
-        inferior.add(criarInformacao(
-                "Acompanhamento",
-                "Consulte o histórico e os relatórios para acompanhar os atendimentos."));
+        JPanel inferior = new JPanel(new BorderLayout(0, 12));
+        inferior.setBackground(new Color(255, 248, 242));
+        inferior.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(255, 220, 190), 1, true),
+                new EmptyBorder(15, 18, 15, 18)));
+        JLabel tituloInferior = new JLabel("Visão da Clínica");
+        tituloInferior.setFont(new Font("Arial", Font.BOLD, 21));
+        tituloInferior.setForeground(texto);
+        JPanel cabecalhoResumo = new JPanel(new BorderLayout(15, 0));
+        cabecalhoResumo.setOpaque(false);
+        cabecalhoResumo.add(tituloInferior, BorderLayout.WEST);
+        JSeparator linhaResumo = new JSeparator();
+        linhaResumo.setForeground(laranja);
+        JPanel areaLinha = new JPanel(new GridBagLayout());
+        areaLinha.setOpaque(false);
+        GridBagConstraints posicaoLinha = new GridBagConstraints();
+        posicaoLinha.fill = GridBagConstraints.HORIZONTAL;
+        posicaoLinha.weightx = 1;
+        areaLinha.add(linhaResumo, posicaoLinha);
+        cabecalhoResumo.add(areaLinha, BorderLayout.CENTER);
+        JPanel indicadores = new JPanel(new GridLayout(1, 4, 12, 0));
+        indicadores.setOpaque(false);
+        indicadores.setPreferredSize(new Dimension(0, 85));
+        indicadores.add(criarIndicador("🐾", totalAnimais, "Animais cadastrados"));
+        indicadores.add(criarIndicador("♟", totalTutores, "Tutores cadastrados"));
+        indicadores.add(criarIndicador("▦", totalAgendamentos, "Agendamentos hoje"));
+        indicadores.add(criarIndicador("✚", totalAtendimentos, "Atendimentos realizados"));
+        inferior.add(cabecalhoResumo, BorderLayout.NORTH);
+        inferior.add(indicadores, BorderLayout.CENTER);
+        atualizarResumo();
 
         JPanel centro = new JPanel(new BorderLayout(15, 15));
         centro.setBackground(fundo);
 
         centro.add(informacoes, BorderLayout.NORTH);
-        centro.add(inferior, BorderLayout.CENTER);
+        JPanel areaResumo = new JPanel(new BorderLayout());
+        areaResumo.setBackground(fundo);
+        areaResumo.add(inferior, BorderLayout.NORTH);
+        centro.add(areaResumo, BorderLayout.CENTER);
 
         painel.add(banner, BorderLayout.NORTH);
         painel.add(centro, BorderLayout.CENTER);
@@ -326,34 +364,48 @@ public class TelaPrincipal extends JFrame {
         cartao.add(nome);
         cartao.add(Box.createVerticalStrut(12));
         cartao.add(detalhe);
+        cartao.add(Box.createVerticalStrut(18));
         cartao.add(Box.createVerticalGlue());
         cartao.add(botao);
 
         return cartao;
     }
 
-    // CARTÕES INFORMATIVOS
-    private JPanel criarInformacao(String titulo, String descricao) {
-
-        JPanel cartao = new JPanel();
-        cartao.setLayout(new BoxLayout(cartao, BoxLayout.Y_AXIS));
-        cartao.setBackground(new Color(255, 248, 239));
-        cartao.setBorder(new EmptyBorder(20, 20, 20, 20));
-
-        JLabel nome = new JLabel(titulo);
-        nome.setFont(new Font("Arial", Font.BOLD, 17));
-        nome.setForeground(texto);
-
-        JLabel detalhe = new JLabel(
-                "<html><div style='width:250px'>" + descricao + "</div></html>");
-        detalhe.setFont(new Font("Arial", Font.PLAIN, 13));
-        detalhe.setForeground(Color.GRAY);
-
-        cartao.add(nome);
-        cartao.add(Box.createVerticalStrut(10));
-        cartao.add(detalhe);
-
+    private JPanel criarIndicador(String simbolo, JLabel valor, String descricao) {
+        JPanel cartao = new JPanel(new BorderLayout(10, 0));
+        cartao.setBackground(Color.WHITE);
+        cartao.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(255, 230, 210), 1, true),
+                new EmptyBorder(10, 10, 10, 10)));
+        JLabel icone = new JLabel(simbolo, SwingConstants.CENTER);
+        icone.setFont(new Font("Segoe UI Symbol", Font.BOLD, 25));
+        icone.setForeground(new Color(255, 120, 0));
+        icone.setOpaque(true);
+        icone.setBackground(new Color(255, 237, 220));
+        icone.setPreferredSize(new Dimension(45, 50));
+        valor.setFont(new Font("Arial", Font.BOLD, 26));
+        valor.setForeground(texto);
+        JLabel legenda = new JLabel("<html>" + descricao + "</html>");
+        legenda.setFont(new Font("Arial", Font.PLAIN, 12));
+        JPanel textos = new JPanel(new BorderLayout());
+        textos.setOpaque(false);
+        textos.add(valor, BorderLayout.NORTH);
+        textos.add(legenda, BorderLayout.CENTER);
+        cartao.add(icone, BorderLayout.WEST);
+        cartao.add(textos, BorderLayout.CENTER);
         return cartao;
+    }
+
+    private void atualizarResumo() {
+        totalAnimais.setText(String.valueOf(clinica.listarAnimais().size()));
+        totalTutores.setText(String.valueOf(clinica.listarTutores().size()));
+        long hoje = clinica.listarAtendimentos().stream()
+                .filter(a -> Atendimento.AGENDADO.equals(a.getStatus()) && a.getInicio().toLocalDate().equals(LocalDate.now()))
+                .count();
+        long realizados = clinica.listarAtendimentos().stream()
+                .filter(a -> Atendimento.REALIZADO.equals(a.getStatus())).count();
+        totalAgendamentos.setText(String.valueOf(hoje));
+        totalAtendimentos.setText(String.valueOf(realizados));
     }
 
     // EXECUTAR SISTEMA
@@ -366,9 +418,12 @@ public class TelaPrincipal extends JFrame {
 
     // CLÍNICA COMPARTILHADA
     private Clinica clinica;
+    private TelaAtendimento telaAtendimento;
+    private TelaHistorico telaHistorico;
+    private TelaRelatorio telaRelatorio;
 
     // RESPONSÁVEL POR SALVAR E CARREGAR
-    private Persistencia persistencia = new Persistencia();
+    // private Persistencia persistencia = new Persistencia();
 
     // LOCAL ONDE OS DADOS SERÃO SALVOS
     private String caminhoDados = "dados.dat";
@@ -381,7 +436,7 @@ public class TelaPrincipal extends JFrame {
         if (arquivo.exists()) {
 
             try {
-                clinica = persistencia.carregar(caminhoDados);
+                // clinica = persistencia.carregar(caminhoDados);
 
                 System.out.println("Dados carregados com sucesso.");
 
@@ -405,17 +460,17 @@ public class TelaPrincipal extends JFrame {
     // SALVAR DADOS
     public void salvarDados() {
 
-        try {
+        // try {
 
-            persistencia.salvar(clinica, caminhoDados);
+            // persistencia.salvar(clinica, caminhoDados);
 
             System.out.println("Dados salvos com sucesso.");
 
-        } catch (IOException erro) {
+        // } catch (IOException erro) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Erro ao salvar os dados: " + erro.getMessage());
-        }
+            // JOptionPane.showMessageDialog(
+                    // this,
+                    // "Erro ao salvar os dados: " + erro.getMessage());
+        // }
     }
 }

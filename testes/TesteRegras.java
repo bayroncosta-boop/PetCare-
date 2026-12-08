@@ -35,9 +35,12 @@ public class TesteRegras {
         clinica.cadastrarAnimal("Piu", "Ave", "Pequeno", tutor);
         Animal cao = clinica.listarAnimais().get(0);
         Animal ave = clinica.listarAnimais().get(1);
+        rejeitar(() -> clinica.cadastrarAnimal("Coelho", "Coelho", "Pequeno", tutor));
+        rejeitar(() -> new Vacina("Teste", 365, List.of("Coelho")));
         clinica.cadastrarProfissional("Maria", List.of("CONSULTA", "BANHO_E_TOSA", "VACINACAO", "CIRURGIA", "INTERNACAO"));
         Profissional profissional = clinica.listarProfissionais().get(0);
         Consulta consulta = new Consulta();
+        rejeitar(() -> consulta.setEspeciesPermitidas("Outro"));
         consulta.setEspeciesPermitidas("Cachorro");
         BanhoETosa banho = new BanhoETosa("BANHO_E_TOSA", 100);
         banho.setEspeciesPermitidas("Cachorro");

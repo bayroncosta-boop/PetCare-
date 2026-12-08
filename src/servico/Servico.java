@@ -2,6 +2,7 @@ package servico;
 
 import modelo.Animal;
 import modelo.Atendimento;
+import modelo.Especie;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.Serializable;
@@ -19,10 +20,10 @@ public abstract class Servico  implements Serializable {
         return nome;
     }
     public List<String> getEspeciesPermitidas() {
-        return especiesPermitidas;
+        return new ArrayList<>(especiesPermitidas);
     }
     public void setEspeciesPermitidas(String especiePermitida) {
-        this.especiesPermitidas.add(especiePermitida);
+        this.especiesPermitidas.add(Especie.validar(especiePermitida));
     } 
 
     public boolean verificarCompatibilidade(Animal animal){
