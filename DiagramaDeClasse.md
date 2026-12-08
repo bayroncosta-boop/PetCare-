@@ -15,7 +15,7 @@ classDiagram
         +cadastrarTutor(nome, telefone)
         +cadastrarAnimal(nome, especie, porte, idTutor)
         +cadastrarProfissional(nome, habilitacoes)
-        +agendar(animal, profissional, servico, sala, inicio, fim) Atendimento
+        +agendar(animal, profissional, servico, sala, inicio) Atendimento
         +cancelar(id)
         +realizarAtendimento(id)
         +consultarHistorico(animal)
@@ -49,7 +49,6 @@ classDiagram
         -int id
         -String sala
         -LocalDateTime inicio
-        -LocalDateTime fim
         -String status
         -String descricaoAtendimento
         -double valorFinal
@@ -136,4 +135,3 @@ classDiagram
     Servico <|-- Internacao
     Servico <|-- Vacinacao
 ```
-

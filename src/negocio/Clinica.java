@@ -110,11 +110,11 @@ public class Clinica implements Serializable {
           return total;
      }
 
-     public Atendimento agendar(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim){
-          return criarAgendamento(animal, profissional, servico, sala, inicio, fim, null);
+     public Atendimento agendar(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio){
+          return criarAgendamento(animal, profissional, servico, sala, inicio, null);
      }
 
-     private Atendimento criarAgendamento(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, LocalDateTime fim, Atendimento origem) {
+     private Atendimento criarAgendamento(Animal animal, Profissional profissional, Servico servico, String sala, LocalDateTime inicio, Atendimento origem) {
           if (!animais.contains(animal)) {
           throw new IllegalArgumentException("Animal não cadastrado.");
           }
@@ -126,7 +126,7 @@ public class Clinica implements Serializable {
           if (!servicos.contains(servico)) {
           throw new IllegalArgumentException("Serviço não cadastrado.");
           }
-          Atendimento atendimento = new Atendimento(animal, profissional, servico, sala, inicio, fim, this, origem);
+          Atendimento atendimento = new Atendimento(animal, profissional, servico, sala, inicio, this, origem);
      
           if (!servico.verificarCompatibilidade(animal)) {
                throw new IllegalArgumentException("Serviço incompatível com a espécie.");
@@ -134,36 +134,34 @@ public class Clinica implements Serializable {
           if (!profissional.podeRealizar(servico)) {
                throw new IllegalArgumentException("Profissional não habilitado.");
           }
-          verificarDisponibilidade(atendimento, inicio, fim);
+          verificarDisponibilidade(atendimento, inicio);
           atendimentos.add(atendimento);
           return atendimento;
      }
 
      public Atendimento agendarRetorno(int idOrigem, Profissional profissional, Servico servico,
-               String sala, LocalDateTime inicio, LocalDateTime fim) {
+               String sala, LocalDateTime inicio) {
           Atendimento origem = getAtendimento(idOrigem);
           if (origem == null || !origem.getStatus().equals(Atendimento.REALIZADO)) {
                throw new IllegalArgumentException("O atendimento de origem deve existir e estar realizado.");
           }
-          return criarAgendamento(origem.getAnimal(), profissional, servico, sala, inicio, fim, origem);
+          return criarAgendamento(origem.getAnimal(), profissional, servico, sala, inicio, origem);
      }
 
-     public void validarReagendamento(Atendimento atendimento, LocalDateTime inicio, LocalDateTime fim) {
+     public void validarReagendamento(Atendimento atendimento, LocalDateTime inicio) {
           if (!atendimentos.contains(atendimento) || !atendimento.getStatus().equals(Atendimento.AGENDADO)) {
                throw new IllegalStateException("Apenas atendimentos agendados da clínica podem ser alterados.");
           }
-          verificarDisponibilidade(atendimento, inicio, fim);
+          verificarDisponibilidade(atendimento, inicio);
      }
-     private void verificarDisponibilidade(Atendimento novo, LocalDateTime inicio, LocalDateTime fim) {
+     private void verificarDisponibilidade(Atendimento novo, LocalDateTime inicio) {
           for (Atendimento atendimento : atendimentos) {
 
                if (atendimento == novo || atendimento.getStatus().equals(Atendimento.CANCELADO)) {
                     continue;
                }
 
-               boolean conflitoHorario =
-                    inicio.isBefore(atendimento.getFim()) &&
-                    fim.isAfter(atendimento.getInicio());
+               boolean conflitoHorario = inicio.equals(atendimento.getInicio());
 
                if (conflitoHorario) {
 

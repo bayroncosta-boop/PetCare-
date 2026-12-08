@@ -225,18 +225,16 @@ public class TelaAtendimento extends JPanel {
         servico.setRenderer((lista, valor, indice, selecionado, foco) -> new JLabel(valor == null ? "" : valor.getNome()));
         JTextField sala = new JTextField();
         JTextField inicio = new JTextField();
-        JTextField fim = new JTextField();
         JPanel campos = new JPanel(new GridLayout(0, 2, 5, 5));
         campos.add(new JLabel("Profissional")); campos.add(profissional);
         campos.add(new JLabel("Serviço")); campos.add(servico);
         campos.add(new JLabel("Sala")); campos.add(sala);
-        campos.add(new JLabel("Início (dd/mm/aaaa hh:mm)")); campos.add(inicio);
-        campos.add(new JLabel("Fim (dd/mm/aaaa hh:mm)")); campos.add(fim);
+        campos.add(new JLabel("Data e horário (dd/mm/aaaa hh:mm)")); campos.add(inicio);
         if (JOptionPane.showConfirmDialog(this, campos, "Agendar retorno", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
         try {
             clinica.agendarRetorno(origem.getId(), (Profissional) profissional.getSelectedItem(),
                     (Servico) servico.getSelectedItem(), sala.getText().trim(),
-                    LocalDateTime.parse(inicio.getText().trim(), formato), LocalDateTime.parse(fim.getText().trim(), formato));
+                    LocalDateTime.parse(inicio.getText().trim(), formato));
             JOptionPane.showMessageDialog(this, "Retorno agendado.");
             atualizar();
         } catch (DateTimeParseException erro) {

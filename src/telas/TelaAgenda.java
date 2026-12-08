@@ -31,8 +31,6 @@ public class TelaAgenda extends JPanel {
 
     private JTextField txtData = new JTextField();
     private JTextField txtHora = new JTextField();
-    private JTextField txtDataFim = new JTextField();
-    private JTextField txtHoraFim = new JTextField();
     private JTextField txtSala = new JTextField();
     private JTextField txtDias = new JTextField();
     private JTextField txtHoras = new JTextField();
@@ -40,7 +38,7 @@ public class TelaAgenda extends JPanel {
 
     // TABELA
     private DefaultTableModel modelo = new DefaultTableModel(
-        new String[]{"ID", "Início", "Fim", "Sala", "Animal", "Profissional", "Serviço", "Status", "Valor estimado (R$)"}, 0
+        new String[]{"ID", "Data e horário", "Sala", "Animal", "Profissional", "Serviço", "Status", "Valor estimado (R$)"}, 0
     ) {
         @Override
         public boolean isCellEditable(int linha, int coluna) {
@@ -76,17 +74,11 @@ public class TelaAgenda extends JPanel {
         form.add(new JLabel("Sala"));
         form.add(txtSala);
 
-        form.add(new JLabel("Data de início (dd/mm/aaaa)"));
+        form.add(new JLabel("Data (dd/mm/aaaa)"));
         form.add(txtData);
 
-        form.add(new JLabel("Horário de início (hh:mm)"));
+        form.add(new JLabel("Horário (hh:mm)"));
         form.add(txtHora);
-
-        form.add(new JLabel("Data de término (dd/mm/aaaa)"));
-        form.add(txtDataFim);
-
-        form.add(new JLabel("Horário de término (hh:mm)"));
-        form.add(txtHoraFim);
 
         form.add(new JLabel("Dias previstos (internação)"));
         form.add(txtDias);
@@ -180,8 +172,6 @@ public class TelaAgenda extends JPanel {
 
         String data = txtData.getText().trim();
         String hora = txtHora.getText().trim();
-        String dataFim = txtDataFim.getText().trim();
-        String horaFim = txtHoraFim.getText().trim();
         String sala = txtSala.getText().trim();
 
         if (cbAnimal.getSelectedItem() == null || cbProfissional.getSelectedItem() == null
@@ -194,7 +184,6 @@ public class TelaAgenda extends JPanel {
                 .withResolverStyle(ResolverStyle.STRICT);
         try {
             LocalDateTime inicio = LocalDateTime.parse(data + " " + hora, formato);
-            LocalDateTime fim = LocalDateTime.parse(dataFim + " " + horaFim, formato);
             Servico servico = (Servico) cbServico.getSelectedItem();
             int dias = 0;
             double horas = 0;
@@ -209,7 +198,7 @@ public class TelaAgenda extends JPanel {
                     throw new IllegalArgumentException("Informe horas maiores que zero e custo de materiais válido.");
             }
             Atendimento atendimento = clinica.agendar((Animal) cbAnimal.getSelectedItem(),
-                    (Profissional) cbProfissional.getSelectedItem(), servico, sala, inicio, fim);
+                    (Profissional) cbProfissional.getSelectedItem(), servico, sala, inicio);
             atendimento.setDiasInternacao(dias);
             atendimento.setHorasCirurgia(horas);
             atendimento.setCustoMateriais(materiais);
@@ -255,7 +244,7 @@ public class TelaAgenda extends JPanel {
         modelo.setRowCount(0);
         for (Atendimento atendimento : clinica.listarAtendimentos()) {
             modelo.addRow(new Object[]{atendimento.getId(), atendimento.getInicio().format(formato),
-                    atendimento.getFim().format(formato), atendimento.getSala(), atendimento.getAnimal().getNome(),
+                    atendimento.getSala(), atendimento.getAnimal().getNome(),
                     atendimento.getProfissional().getNome(), atendimento.getServico().getNome(), atendimento.getStatus(), valorEstimado(atendimento)});
         }
     }
@@ -307,8 +296,6 @@ public class TelaAgenda extends JPanel {
 
         txtData.setText("");
         txtHora.setText("");
-        txtDataFim.setText("");
-        txtHoraFim.setText("");
         txtSala.setText("");
         txtDias.setText("");
         txtHoras.setText("");

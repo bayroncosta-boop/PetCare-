@@ -26,7 +26,6 @@ public class Atendimento   implements Serializable{
     private Pagamento pagamento;
     private String sala;
     private LocalDateTime inicio;
-    private LocalDateTime fim;
     private String status = AGENDADO;
     private String descricaoAtendimento = "";
     private int diasInternacao;
@@ -39,12 +38,12 @@ public class Atendimento   implements Serializable{
     // Construtor
     public Atendimento(Animal animal, Profissional profissional,
             Servico servico, String sala,
-            LocalDateTime inicio, LocalDateTime fim) {
-        this(animal, profissional, servico, sala, inicio, fim, null, null);
+            LocalDateTime inicio) {
+        this(animal, profissional, servico, sala, inicio, null, null);
     }
 
     public Atendimento(Animal animal, Profissional profissional, Servico servico, String sala,
-            LocalDateTime inicio, LocalDateTime fim, Clinica clinica, Atendimento atendimentoOrigem) {
+            LocalDateTime inicio, Clinica clinica, Atendimento atendimentoOrigem) {
 
         if (animal == null)
             throw new IllegalArgumentException("Atendimento " + id + ": falta o animal.");
@@ -59,30 +58,16 @@ public class Atendimento   implements Serializable{
             throw new IllegalArgumentException("Atendimento " + id + ": informe a sala.");
 
         this.id = proximoId++;
-        validarPeriodo(id, inicio, fim);
+        if (inicio == null) throw new IllegalArgumentException("Informe a data e o horário.");
 
         this.animal = animal;
         this.profissional = profissional;
         this.servico = servico;
         this.inicio = inicio;
-        this.fim = fim;
         this.sala = sala;
         this.clinica = clinica;
         this.atendimentoOrigem = atendimentoOrigem;
     }
-
-    // Validar período
-    private static void validarPeriodo(int id2, LocalDateTime inicio2, LocalDateTime fim2) {
-
-        if (inicio2 == null || fim2 == null) {
-            throw new IllegalArgumentException("Atendimento " + id2 + ": informe início e fim.");
-        }
-
-        if (!fim2.isAfter(inicio2)) {
-            throw new IllegalArgumentException("Atendimento " + id2 + ": o fim deve ser depois do início.");
-        }
-    }
-
 
     // Getters
     public int getId() {
@@ -111,10 +96,6 @@ public class Atendimento   implements Serializable{
 
     public LocalDateTime getInicio() {
         return inicio;
-    }
-
-    public LocalDateTime getFim() {
-        return fim;
     }
 
     public String getStatus() {
@@ -153,20 +134,18 @@ public class Atendimento   implements Serializable{
                 + ", profissional=" + profissional.getId()
                 + ", sala=" + sala
                 + ", inicio=" + inicio
-                + ", fim=" + fim
                 + ", status=" + status
                 + ", valorFinal=" + valorFinal + "}";
     }
 
     // Setters
-    public void setPeriodo(LocalDateTime inicio, LocalDateTime fim) {
-        validarPeriodo(id, inicio, fim);
+    public void setDataHora(LocalDateTime inicio) {
+        if (inicio == null) throw new IllegalArgumentException("Informe a data e o horário.");
         if (clinica == null) {
             throw new IllegalStateException("Reagendamento disponível apenas para atendimentos da clínica.");
         }
-        clinica.validarReagendamento(this, inicio, fim);
+        clinica.validarReagendamento(this, inicio);
         this.inicio = inicio;
-        this.fim = fim;
     }
 
 
