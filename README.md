@@ -45,7 +45,7 @@ Execute a aplicação a partir da raiz para que encontre a imagem da tela inicia
 ## Diagrama de classes
 
 - [Diagrama em Mermaid](DiagramaDeClasse.md)
-- [Diagrama no Excalidraw](https://excalidraw.com/#json=owi_ytzSD5Suqk_c_wrKq,wMSuQkGQeFlsfHwzgQJQiA)
+- [Diagrama no Excalidraw](https://excalidraw.com/#json=VAEkNndiUwVHluAt_VS19,krhYbt7H771okSkP39sZaQ)
 
 ## Captura de tela
 ![alt text](./src/assets/image.png)
