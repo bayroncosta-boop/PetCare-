@@ -37,6 +37,7 @@ public class Persistencia {
                     new ObjectInputStream(new FileInputStream(caminho))) {
 
                Clinica clinica = (Clinica) entrada.readObject();
+               if (clinica == null) throw new IOException("Arquivo sem dados de clínica.");
                clinica.atualizarContadores();
                return clinica;
           }

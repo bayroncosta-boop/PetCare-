@@ -37,10 +37,12 @@ Em seguida, compile e execute a aplicação a partir da raiz do projeto:
      New-Item -ItemType Directory -Force -Path out
 $arquivos = Get-ChildItem src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
 javac -encoding UTF-8 -d out $arquivos
-java -cp out telas.TelaPrincipal
+java -cp "out;src" telas.TelaPrincipal
 ```
 
-Execute a aplicação a partir da raiz para que encontre a imagem da tela inicial. Os dados são lidos de `dados.dat` nessa pasta e salvos ao fechar a janela normalmente.
+Os dados são salvos ao fechar a janela normalmente em `PetCare/dados.dat` dentro da pasta do usuário (no Windows, geralmente `C:\Users\seu-usuario\PetCare\dados.dat`). Na primeira execução, a pasta é criada automaticamente e o arquivo é criado ao fechar a aplicação.
+
+Se houver dados de uma versão anterior no `dados.dat` da raiz do projeto, faça uma cópia desse arquivo para a pasta `PetCare` do usuário antes de abrir a nova versão. Não substitua um arquivo existente sem antes fazer um backup.
 
 ## Diagrama de classes
 

@@ -3,8 +3,10 @@ package telas;
 
 import negocio.Clinica;
 import persistencia.Persistencia;
-import java.io.File;
 import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.*;
@@ -237,7 +239,8 @@ public class TelaPrincipal extends JFrame {
         painel.setBorder(new EmptyBorder(20, 25, 20, 25));
 
         // IMAGEM DE FUNDO
-        ImageIcon imagem = new ImageIcon("src/assets/fundo.png");
+        URL caminhoImagem = TelaPrincipal.class.getResource("/assets/fundo.png");
+        ImageIcon imagem = caminhoImagem == null ? new ImageIcon() : new ImageIcon(caminhoImagem);
 
         JPanel banner = new JPanel() {
 
@@ -440,25 +443,24 @@ public class TelaPrincipal extends JFrame {
     private Persistencia persistencia = new Persistencia();
 
     // LOCAL ONDE OS DADOS SERÃO SALVOS
-    private String caminhoDados = "dados.dat";
+    private final Path caminhoDados = Path.of(System.getProperty("user.home"), "PetCare", "dados.dat");
 
     // CARREGAR DADOS AO ABRIR O SISTEMA
     private boolean carregarDados() {
 
-        File arquivo = new File(caminhoDados);
-
-        if (!arquivo.exists()) {
-            clinica = new Clinica();
-            return true;
-        }
         try {
-            clinica = persistencia.carregar(caminhoDados);
+            Files.createDirectories(caminhoDados.getParent());
+            if (Files.notExists(caminhoDados)) {
+                clinica = new Clinica();
+                return true;
+            }
+            clinica = persistencia.carregar(caminhoDados.toString());
             if (clinica == null) throw new IOException("Arquivo sem dados de clínica.");
             return true;
         } catch (IOException | ClassNotFoundException | ClassCastException erro) {
             JOptionPane.showMessageDialog(this,
                     "Não foi possível carregar os dados. O arquivo existente foi preservado.\n"
-                            + "Verifique o arquivo dados.dat e tente novamente.",
+                            + "Verifique o arquivo " + caminhoDados + " e tente novamente.",
                     "Erro ao carregar", JOptionPane.ERROR_MESSAGE);
             clinica = null;
             return false;
@@ -468,7 +470,7 @@ public class TelaPrincipal extends JFrame {
     // SALVAR DADOS
     public boolean salvarDados() {
         try {
-            persistencia.salvar(clinica, caminhoDados);
+            persistencia.salvar(clinica, caminhoDados.toString());
             return true;
         } catch (IOException erro) {
             JOptionPane.showMessageDialog(this,
