@@ -12,12 +12,7 @@ Sistema desktop em Java para auxiliar a organização de uma clínica veterinár
 
 ## Integrantes
 
-- [euandr](https://github.com/euandr)
-- [bayrondacostasilva-maker](https://github.com/bayrondacostasilva-maker)
-- [davi-play07](https://github.com/davi-play07)
-- [denys](https://github.com/denysr-pixel)
-
-## Requisitos
+- 
 
 - JDK 11 ou superior, com os comandos `java` e `javac` disponíveis.
 - Git instalado para clonar o repositório.
