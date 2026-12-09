@@ -1,7 +1,7 @@
 # PetCare
 
 Sistema desktop em Java para auxiliar a organização de uma clínica veterinária.
-altetando aqui novamente.
+altetando aqui 
 
 ## Funcionalidades
 
