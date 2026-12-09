@@ -15,7 +15,7 @@ Sistema desktop em Java para auxiliar a organização de uma clínica veterinár
 - [euandr](https://github.com/euandr)
 - [bayrondacostasilva-maker](https://github.com/bayrondacostasilva-maker)
 - [davi-play07](https://github.com/davi-play07)
-- [dennys](https://github.com/dennys)
+- [denys](https://github.com/denysr-pixel)
 
 ## Requisitos
 
