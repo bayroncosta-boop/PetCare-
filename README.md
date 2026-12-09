@@ -1,4 +1,28 @@
-j
+# PetCare
+
+Sistema desktop em Java para auxiliar a organização de uma clínica veterinária
+
+## Funcionalidades
+
+- Cadastro de tutores, animais, profissionais, serviços e vacinas.
+- Agendamento e cancelamento de atendimentos, com verificação de disponibilidade e compatibilidade.
+- Registro de atendimentos, valores e pagamentos.
+- Consulta de histórico, vacinas vencidas ou a vencer e faturamento.
+- Armazenamento dos dados em arquivo entre execuções.
+
+## Integrantes
+
+- [euandr](https://github.com/euandr)
+- [bayrondacostasilva-maker](https://github.com/bayrondacostasilva-maker)
+- [davi-play07](https://github.com/davi-play07)
+- [denys](https://github.com/denysr-pixel)
+
+## Requisitos
+
+- JDK 11 ou superior, com os comandos `java` e `javac` disponíveis.
+- Git instalado para clonar o repositório.
+- Ambiente gráfico para executar a interface Swing.
+
 ## Como executar
 
 No Windows, abra o PowerShell e clone o repositório:
