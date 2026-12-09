@@ -2,7 +2,7 @@
 
 Sistema desktop em Java para auxiliar a organização de uma clínica veterinária
 
-## Funcionalidades
+# Funcionalidades
 
 - Cadastro de tutores, animais, profissionais, serviços e vacinas.
 - Agendamento e cancelamento de atendimentos, com verificação de disponibilidade e compatibilidade.
